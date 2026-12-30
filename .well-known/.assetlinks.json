@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.zippikdelivery.twa",
+    "sha256_cert_fingerprints": ["6E:B2:13:9D:A3:5B:B5:CD:AF:EB:3A:13:E9:5A:96:16:46:19:CB:A2:E3:69:B5:57:5E:23:DD:28:7D:9B:3D:D5"]
+  }
+}]
