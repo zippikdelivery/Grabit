@@ -34,7 +34,7 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .clamp-2 {
+    .clamp-2, .line-clamp-2 {
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -46,10 +46,7 @@
       from { transform: translateY(36px); opacity: .7; }
       to { transform: translateY(0); opacity: 1; }
     }
-    .carousel-track {
-      display: flex;
-      transition: transform .38s ease;
-    }
+    .carousel-track { display: flex; transition: transform .38s ease; }
     .tap:active { transform: scale(.97); }
   </style>
 </head>
@@ -57,10 +54,8 @@
   <!-- Sticky Header -->
   <header class="sticky top-0 z-30 shadow-sm" style="background:#F8CB46;">
     <div class="max-w-lg mx-auto px-3.5 pt-2.5 pb-3">
-      <!-- Top Row -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <!-- Exact Grabit curved leaf green G logo -->
           <div class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
             <svg viewBox="0 0 512 512" class="w-9 h-9" role="img" aria-label="Grabit">
               <path fill="#0E801E" d="M 424 74 C 396 124, 368 160, 320 160 L 256 160 A 74 96 0 0 0 198 316 L 142 383 A 158 182 0 0 1 256 74 Z"/>
@@ -83,9 +78,8 @@
         </div>
       </div>
 
-      <!-- Area & GPS Row -->
       <div class="mt-2.5 flex items-center gap-2">
-        <div class="flex-1 min-w-0 flex items-center gap-1.5 bg-white/80 rounded-xl px-2.5 py-1.5">
+        <div class="flex-1 min-w-0 flex items-center gap-1.5 bg-white/85 rounded-xl px-2.5 py-1.5">
           <span class="text-sm shrink-0">📍</span>
           <select id="areaSelect" onchange="onAreaChange()" class="bg-transparent text-xs font-bold text-neutral-900 focus:outline-none w-full truncate">
             <option value="Deolond (Bansagar)">Deolond (Bansagar) • ₹19</option>
@@ -99,7 +93,6 @@
         </button>
       </div>
 
-      <!-- Search Trigger -->
       <button onclick="openSearchModal()" class="mt-2.5 w-full bg-white rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 shadow-sm text-left tap">
         <svg viewBox="0 0 24 24" class="w-4 h-4 text-neutral-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
         <span id="searchPlaceholder" class="text-xs font-medium text-neutral-500 truncate">Search paneer, samosa, aloo, TV repair...</span>
@@ -109,7 +102,7 @@
 
   <main class="max-w-lg mx-auto px-3.5 pt-3 space-y-5">
     <!-- Hero Carousel -->
-    <section id="heroSection" class="relative overflow-hidden rounded-2xl shadow-sm">
+    <section id="heroSection" class="relative overflow-hidden rounded-2xl shadow-sm min-h-[118px] bg-neutral-900">
       <div id="heroTrack" class="carousel-track"></div>
       <div id="heroDots" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5"></div>
     </section>
@@ -144,7 +137,6 @@
     <section id="secGrocery">
       <h2 id="catHeadGrocery" class="text-[16px] font-extrabold text-neutral-900 mb-2.5">Grocery &amp; Kitchen</h2>
       <div id="gridGrocery" class="grid grid-cols-4 gap-2.5"></div>
-      <!-- Parchi / Call Banner -->
       <div class="mt-3 rounded-2xl bg-gradient-to-r from-[#0E801E] to-[#16A34A] text-white p-3.5 flex items-center justify-between gap-3 shadow-sm">
         <div class="min-w-0">
           <div id="parchiBannerTitle" class="text-xs font-extrabold">Need Kirana Fast? Send Parchi!</div>
@@ -157,7 +149,7 @@
       </div>
     </section>
 
-    <!-- Household Essentials (Exact 5 requested categories) -->
+    <!-- Household Essentials -->
     <section id="secHousehold">
       <h2 id="catHeadHousehold" class="text-[16px] font-extrabold text-neutral-900 mb-2.5">Household Essentials</h2>
       <div id="gridHousehold" class="grid grid-cols-3 gap-2.5"></div>
@@ -204,7 +196,7 @@
       <button onclick="scrollToSection('secHousehold')" class="flex flex-col items-center gap-0.5 py-0.5 tap">
         <span class="text-sm">🛠️</span><span id="navServices">Services</span>
       </button>
-      <button onclick="openRideModal()" class="flex flex-col items-center gap-0.5 py-0.5 -mt-4 bg-[#F8CB46] text-neutral-900 rounded-xl shadow-md mx-0.5 py-1.5 tap">
+      <button onclick="openRideModal()" class="flex flex-col items-center gap-0.5 -mt-4 bg-[#F8CB46] text-neutral-900 rounded-xl shadow-md mx-0.5 py-1.5 tap">
         <span class="text-sm">🛵</span><span id="navRide">Ride ↗</span>
       </button>
       <button onclick="openSavedModal()" class="relative flex flex-col items-center gap-0.5 py-0.5 tap">
@@ -228,7 +220,6 @@
         </div>
         <button onclick="closeModal('categoryModal')" class="w-8 h-8 rounded-full bg-white text-neutral-900 font-bold text-lg flex items-center justify-center shadow-sm shrink-0">×</button>
       </div>
-      <!-- Fixed-height subcategory tabs (never squished) -->
       <div id="categorySubTabs" class="hidden shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-2.5 bg-white border-b border-neutral-100"></div>
       <div id="catNoticeStrip" class="hidden shrink-0 px-4 py-2 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between gap-2 text-xs">
         <span id="catNoticeText" class="font-semibold text-emerald-900"></span>
@@ -245,7 +236,6 @@
   <!-- Zomato-Style Partner Menu Modal -->
   <div id="menuModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-end justify-center" onclick="backdropClose(event,'menuModal')">
     <div class="relative w-full max-w-lg bg-white rounded-t-3xl h-[92vh] flex flex-col overflow-hidden sheet-up">
-      <!-- Top Search Bar -->
       <div class="shrink-0 px-3 pt-3 pb-2 flex items-center gap-2 bg-white border-b border-neutral-100">
         <button onclick="closeModal('menuModal')" class="w-9 h-9 rounded-full border border-neutral-200 flex items-center justify-center text-neutral-900 font-bold text-lg shrink-0 tap" aria-label="Back">←</button>
         <div class="flex-1 min-w-0 flex items-center gap-2 bg-neutral-100 rounded-full px-3 py-2">
@@ -253,18 +243,13 @@
           <input id="menuSearchInput" oninput="renderMenuBody()" type="text" placeholder="Search in menu..." class="w-full bg-transparent text-xs font-semibold text-neutral-900 focus:outline-none" />
         </div>
       </div>
-      <!-- Partner Info -->
       <div id="menuPartnerInfo" class="shrink-0 px-4 py-2.5 bg-neutral-50 border-b border-neutral-100"></div>
-      <!-- Section Filter Tabs -->
       <div id="menuSectionTabs" class="shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-2.5 bg-white border-b border-neutral-100"></div>
-      <!-- Items Scroll -->
       <div id="menuModalBody" class="flex-1 min-h-0 overflow-y-auto px-4 pb-24"></div>
-      <!-- Floating Dark Menu Jump Button -->
       <button onclick="toggleMenuJump()" class="absolute right-4 bottom-20 z-10 bg-neutral-900 text-white rounded-full px-4 py-2.5 shadow-xl flex items-center gap-1.5 text-xs font-extrabold tap">
         <span>🍴</span><span id="floatMenuBtnLbl">Menu</span>
       </button>
       <div id="menuJumpPopover" class="hidden absolute right-4 bottom-32 z-20 w-56 max-h-60 overflow-y-auto bg-neutral-900 text-white rounded-2xl p-2 shadow-2xl space-y-0.5"></div>
-      <!-- Bottom Menu Cart Bar -->
       <div id="menuCartFooter" class="hidden shrink-0 px-3.5 py-2.5 bg-white border-t border-neutral-200">
         <button onclick="closeModal('menuModal');openCartModal()" class="w-full bg-[#E23744] text-white rounded-xl px-4 py-2.5 flex items-center justify-between text-xs font-extrabold tap">
           <span id="menuCartSummary">0 items • ₹0</span>
@@ -341,7 +326,7 @@
     </div>
   </div>
 
-  <!-- Saved Bookmarks Modal -->
+  <!-- Saved Modal -->
   <div id="savedModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-end justify-center" onclick="backdropClose(event,'savedModal')">
     <div class="w-full max-w-lg bg-white rounded-t-3xl max-h-[85vh] flex flex-col overflow-hidden sheet-up">
       <div class="shrink-0 px-4 py-3.5 bg-neutral-900 text-white flex items-center justify-between">
@@ -362,21 +347,56 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-neutral-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl max-w-[90vw] text-center"></div>
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-neutral-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl max-w-[92vw] text-center"></div>
 
 <script>
-/* =========================================================
-   CONFIG — Paste your apiKey, messagingSenderId & appId from
-   Firebase Console (or existing repo index.html) below.
-   ========================================================= */
-const SUPPORT_PHONE = '8085303040';
-const AREA_FEES = {
+/* Safe storage wrapper (never crashes in WebView / sandboxed preview / corrupted old data) */
+var _memStore = {};
+function storeGet(key, fallback) {
+  try {
+    var v = window.localStorage.getItem(key);
+    return (v === null || v === undefined || v === 'undefined') ? fallback : v;
+  } catch (e) {
+    return Object.prototype.hasOwnProperty.call(_memStore, key) ? _memStore[key] : fallback;
+  }
+}
+function storeSet(key, val) {
+  _memStore[key] = String(val);
+  try { window.localStorage.setItem(key, String(val)); } catch (e) {}
+}
+function storeGetJSON(key, fallback) {
+  try {
+    var raw = storeGet(key, '');
+    if (!raw) return fallback;
+    var parsed = JSON.parse(raw);
+    return (parsed === null || parsed === undefined) ? fallback : parsed;
+  } catch (e) {
+    return fallback;
+  }
+}
+function storeSetJSON(key, obj) {
+  try { storeSet(key, JSON.stringify(obj)); } catch (e) {}
+}
+
+window.addEventListener('error', function(ev) {
+  try {
+    var el = document.getElementById('toast');
+    if (el && ev && ev.message) {
+      el.textContent = 'Error: ' + ev.message;
+      el.classList.remove('hidden');
+    }
+  } catch (e) {}
+});
+
+/* Config */
+var SUPPORT_PHONE = '8085303040';
+var AREA_FEES = {
   'Deolond (Bansagar)': 19,
   'Chachai': 29,
   'Bakeli': 29,
   'Kaithaha': 29
 };
-const FIREBASE_CONFIG = {
+var FIREBASE_CONFIG = {
   apiKey: '',
   authDomain: 'grabit-bansagar.firebaseapp.com',
   databaseURL: 'https://grabit-bansagar-default-rtdb.firebaseio.com',
@@ -386,43 +406,43 @@ const FIREBASE_CONFIG = {
   appId: ''
 };
 
-let db = null;
-let auth = null;
-let currentUid = null;
-let lang = localStorage.getItem('grabit_lang') || 'en';
-let selectedArea = localStorage.getItem('grabit_area') || 'Deolond (Bansagar)';
-let userGps = null;
-let cart = JSON.parse(localStorage.getItem('grabit_cart') || '{}');
-let savedIds = JSON.parse(localStorage.getItem('grabit_saved') || '[]');
-let expandedDescs = {};
-let customCategories = {};
-let categoryOverrides = {};
-let customMenu = {};
-let itemOverrides = {};
-let activeCatId = null;
-let activeCatSub = 'All';
-let activePartnerId = null;
-let activeMenuSec = 'All';
-let activePartnerFilter = 'all';
-let selectedVehicle = 'Bike';
-let heroIdx = 0;
-let heroTimer = null;
+var db = null;
+var auth = null;
+var currentUid = null;
+var lang = storeGet('grabit_lang', 'en') === 'hi' ? 'hi' : 'en';
+var selectedArea = storeGet('grabit_area', 'Deolond (Bansagar)');
+if (!AREA_FEES[selectedArea]) selectedArea = 'Deolond (Bansagar)';
+var userGps = null;
+var _rawCart = storeGetJSON('grabit_cart', {});
+var cart = (_rawCart && typeof _rawCart === 'object' && !Array.isArray(_rawCart)) ? _rawCart : {};
+var _rawSaved = storeGetJSON('grabit_saved', []);
+var savedIds = Array.isArray(_rawSaved) ? _rawSaved : [];
+var expandedDescs = {};
+var customCategories = {};
+var categoryOverrides = {};
+var customMenu = {};
+var itemOverrides = {};
+var activeCatId = null;
+var activeCatSub = 'All';
+var activePartnerId = null;
+var activeMenuSec = 'All';
+var activePartnerFilter = 'all';
+var selectedVehicle = 'Bike';
+var heroIdx = 0;
+var heroTimer = null;
 
-/* =========================================================
-   SAFE HELPERS
-   ========================================================= */
 function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 function cleanPhone10(v) {
-  const d = String(v || '').replace(/\D/g, '');
+  var d = String(v || '').replace(/\D/g, '');
   return d.length >= 10 ? d.slice(-10) : d;
 }
 function makeCardArt(emoji, bg1, bg2, label) {
-  const short = String(label || '').slice(0, 18);
-  const svg =
+  var short = String(label || '').slice(0, 18);
+  var svg =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">' +
     '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
     '<stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/>' +
@@ -430,20 +450,20 @@ function makeCardArt(emoji, bg1, bg2, label) {
     '<rect width="240" height="240" rx="28" fill="url(#g)"/>' +
     '<circle cx="195" cy="45" r="46" fill="rgba(255,255,255,0.22)"/>' +
     '<circle cx="38" cy="200" r="52" fill="rgba(255,255,255,0.16)"/>' +
-    '<text x="120" y="128" font-size="86" text-anchor="middle" dominant-baseline="middle">' + emoji + '</text>' +
-    '<text x="120" y="198" font-family="sans-serif" font-weight="700" font-size="18" fill="#1F2937" text-anchor="middle">' + esc(short) + '</text>' +
+    '<text x="120" y="' + (short ? '118' : '128') + '" font-size="86" text-anchor="middle" dominant-baseline="middle">' + emoji + '</text>' +
+    (short ? '<text x="120" y="198" font-family="sans-serif" font-weight="700" font-size="18" fill="#1F2937" text-anchor="middle">' + esc(short) + '</text>' : '') +
     '</svg>';
   return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
 }
 window.handleImgErr = function(img) {
   img.onerror = null;
-  img.src = makeCardArt(img.dataset.em || '🛍️', img.dataset.b1 || '#FEF3C7', img.dataset.b2 || '#FDE68A', img.dataset.lb || '');
+  img.src = makeCardArt(img.getAttribute('data-em') || '🛍️', img.getAttribute('data-b1') || '#FEF3C7', img.getAttribute('data-b2') || '#FDE68A', img.getAttribute('data-lb') || '');
 };
 function itemImgUrl(it) {
-  const lbl = lang === 'hi' ? (it.nameHi || it.nameEn) : it.nameEn;
-  const fallback = makeCardArt(it.em || '🛍️', (it.bg && it.bg[0]) || '#FEF3C7', (it.bg && it.bg[1]) || '#FDE68A', lbl);
-  if (it.img && /^https:\/\//i.test(it.img)) return { src: it.img, fallback };
-  return { src: fallback, fallback };
+  var lbl = lang === 'hi' ? (it.nameHi || it.nameEn) : it.nameEn;
+  var fallback = makeCardArt(it.em || '🛍️', (it.bg && it.bg[0]) || '#FEF3C7', (it.bg && it.bg[1]) || '#FDE68A', lbl);
+  if (it.img && /^https:\/\//i.test(it.img)) return { src: it.img, fallback: fallback };
+  return { src: fallback, fallback: fallback };
 }
 function vegIcon(veg) {
   if (veg === true) {
@@ -454,36 +474,39 @@ function vegIcon(veg) {
   }
   return '';
 }
-const CHILI_SVG = '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-[#E23744] shrink-0"><path d="M16 3c-.6 0-1.1.3-1.4.8l-.8 1.5C10.5 6.3 7.3 9.2 6.2 13.1c-.8 2.9.2 6.2 1.8 7.5.3.2.7.1.8-.2.2-.4 0-.8-.3-1.1-1-.9-1.6-3.3-1-5.6.8-2.9 3.1-5.2 5.9-6 2.1-.6 4.1-.4 5.1-.1.5.1.9-.3.8-.8-.2-1.4-1.4-2.8-2.9-3.1L16.8 4c.2-.5-.2-1-.8-1z"/></svg>';
+var CHILI_SVG = '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-[#E23744] shrink-0"><path d="M16 3c-.6 0-1.1.3-1.4.8l-.8 1.5C10.5 6.3 7.3 9.2 6.2 13.1c-.8 2.9.2 6.2 1.8 7.5.3.2.7.1.8-.2.2-.4 0-.8-.3-1.1-1-.9-1.6-3.3-1-5.6.8-2.9 3.1-5.2 5.9-6 2.1-.6 4.1-.4 5.1-.1.5.1.9-.3.8-.8-.2-1.4-1.4-2.8-2.9-3.1L16.8 4c.2-.5-.2-1-.8-1z"/></svg>';
 function chiliIcons(n) {
-  const count = Math.max(0, Math.min(2, Number(n) || 0));
+  var count = Math.max(0, Math.min(2, Number(n) || 0));
   return count ? ('<span class="inline-flex items-center -space-x-0.5">' + CHILI_SVG.repeat(count) + '</span>') : '';
 }
 function showToast(msg) {
-  const el = document.getElementById('toast');
+  var el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.classList.remove('hidden');
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+  showToast._t = setTimeout(function() { el.classList.add('hidden'); }, 2600);
 }
 function openWhatsApp(msg) {
   window.open('https://wa.me/91' + SUPPORT_PHONE + '?text=' + encodeURIComponent(msg), '_blank');
 }
 function closeModal(id) {
-  document.getElementById(id).classList.add('hidden');
-  if (id === 'menuModal') document.getElementById('menuJumpPopover').classList.add('hidden');
+  var el = document.getElementById(id);
+  if (el) el.classList.add('hidden');
+  if (id === 'menuModal') {
+    var pop = document.getElementById('menuJumpPopover');
+    if (pop) pop.classList.add('hidden');
+  }
 }
 function backdropClose(e, id) {
-  if (e.target.id === id) closeModal(id);
+  if (e && e.target && e.target.id === id) closeModal(id);
 }
 function scrollToSection(id) {
-  const el = document.getElementById(id);
+  var el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-/* =========================================================
-   FIREBASE (Anonymous Auth + Live Admin Sync)
-   ========================================================= */
+/* Firebase */
 function ensureCustomerAuth() {
   if (!auth) return Promise.resolve(null);
   if (auth.currentUser) {
@@ -491,42 +514,30 @@ function ensureCustomerAuth() {
     return Promise.resolve(currentUid);
   }
   return auth.signInAnonymously()
-    .then(cred => {
-      currentUid = cred.user ? cred.user.uid : null;
-      return currentUid;
-    })
-    .catch(err => {
-      console.warn('Anon auth skipped:', err && err.message);
-      return null;
-    });
+    .then(function(cred) { currentUid = cred.user ? cred.user.uid : null; return currentUid; })
+    .catch(function() { return null; });
 }
-
 function initFirebase() {
   try {
-    if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('PASTE')) {
+    if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('PASTE') === -1) {
       if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
       auth = firebase.auth();
       db = firebase.database();
-      ensureCustomerAuth().then(() => {
-        db.ref('categories').on('value', s => { customCategories = s.val() || {}; renderCategoryGrids(); });
-        db.ref('categoryOverrides').on('value', s => { categoryOverrides = s.val() || {}; renderCategoryGrids(); });
-        db.ref('customMenu').on('value', s => { customMenu = s.val() || {}; renderPartners(activePartnerFilter); });
-        db.ref('itemOverrides').on('value', s => { itemOverrides = s.val() || {}; renderPartners(activePartnerFilter); });
+      ensureCustomerAuth().then(function() {
+        db.ref('categories').on('value', function(s) { customCategories = s.val() || {}; renderCategoryGrids(); });
+        db.ref('categoryOverrides').on('value', function(s) { categoryOverrides = s.val() || {}; renderCategoryGrids(); });
+        db.ref('customMenu').on('value', function(s) { customMenu = s.val() || {}; renderPartners(activePartnerFilter); });
+        db.ref('itemOverrides').on('value', function(s) { itemOverrides = s.val() || {}; renderPartners(activePartnerFilter); });
       });
     }
-  } catch (e) {
-    console.warn('Firebase offline mode:', e.message);
-  }
+  } catch (e) {}
 }
 
-/* =========================================================
-   I18N DICTIONARY (Full English + Hindi)
-   ========================================================= */
-const UI_TEXT = {
+/* Language dictionary */
+var UI_TEXT = {
   en: {
     brandSub: 'Fast Local Delivery',
     searchPh: 'Search paneer, samosa, aloo, TV repair...',
-    gps: 'GPS',
     qaRide: 'Book Ride', qaParchi: 'Parchi List', qaMed: 'Med & Lab', qaRepair: 'Repair',
     catFood: 'Food & Restaurants', catGrocery: 'Grocery & Kitchen', catHouse: 'Household Essentials',
     parchiT: 'Need Kirana Fast? Send Parchi!', parchiS: 'Type list or call directly • 9 AM – 10 PM',
@@ -554,7 +565,6 @@ const UI_TEXT = {
   hi: {
     brandSub: 'तेज़ लोकल डिलीवरी',
     searchPh: 'पनीर, समोसा, आलू, टीवी रिपेयर खोजें...',
-    gps: 'GPS',
     qaRide: 'राइड बुक', qaParchi: 'पर्ची लिस्ट', qaMed: 'दवा / लैब', qaRepair: 'रिपेयर',
     catFood: 'खाना और रेस्टोरेंट', catGrocery: 'किराना और सब्ज़ी', catHouse: 'घरेलू ज़रूरतें और सर्विस',
     parchiT: 'जल्दी किराना चाहिए? पर्ची भेजें!', parchiS: 'लिस्ट लिखें या सीधे कॉल करें • सुबह 9 – रात 10',
@@ -582,34 +592,24 @@ const UI_TEXT = {
 };
 function t(k) { return (UI_TEXT[lang] && UI_TEXT[lang][k]) || UI_TEXT.en[k] || k; }
 
-/* =========================================================
-   HERO SLIDES
-   ========================================================= */
-const HERO_SLIDES = [
-  { bg: 'from-neutral-900 to-neutral-800', badgeEn: 'LAUNCH OFFER', badgeHi: 'लॉन्च ऑफ़र', titleEn: 'FREE Delivery on 1st Order!', titleHi: 'पहले ऑर्डर पर FREE डिलीवरी!', subEn: '₹200+ Food orders also FREE • 9 AM – 10 PM', subHi: '₹200+ खाने पर भी FREE डिलीवरी • 9 AM – 10 PM', em: '🛵', action: () => scrollToSection('secFood') },
-  { bg: 'from-[#0E801E] to-[#15803D]', badgeEn: 'ALL 8 EATERIES', badgeHi: '8 बेस्ट रेस्टोरेंट', titleEn: 'Hot Food & Fresh Sweets', titleHi: 'गरमा-गरम खाना और मिठाइयाँ', subEn: 'Bittu, Sanju, Sonanchal, Honey, Sonu & more', subHi: 'बिट्टू, संजू, सोनांचल, हनी, सोनू का ढाबा', em: '🍛', action: () => scrollToSection('secPartners') },
-  { bg: 'from-[#D97706] to-[#B45309]', badgeEn: 'RIDE BOOKING', badgeHi: 'राइड बुकिंग', titleEn: 'Book Bike, Auto or Car', titleHi: 'बाइक, ऑटो या कार बुक करें', subEn: 'Fast pickup across Deolond, Chachai & Bakeli', subHi: 'देवलोंद, चचाई और बकेली में तुरंत पिकअप', em: '🛺', action: () => openRideModal() },
-  { bg: 'from-[#1D4ED8] to-[#1E3A8A]', badgeEn: 'DSP SERVICE CENTER', badgeHi: 'DSP सर्विस सेंटर', titleEn: 'LED TV, Mobile, AC & Home Repair', titleHi: 'LED टीवी, मोबाइल, AC और होम सर्विस', subEn: 'Electrician, Plumber, Carpenter & POP Visits', subHi: 'इलेक्ट्रीशियन, प्लंबर, कारपेंटर और POP विज़िट', em: '📺', action: () => openCategoryModal('service_center') }
+/* Hero Slides */
+var HERO_SLIDES = [
+  { bg: 'from-neutral-900 to-neutral-800', badgeEn: 'LAUNCH OFFER', badgeHi: 'लॉन्च ऑफ़र', titleEn: 'FREE Delivery on 1st Order!', titleHi: 'पहले ऑर्डर पर FREE डिलीवरी!', subEn: '₹200+ Food orders also FREE • 9 AM – 10 PM', subHi: '₹200+ खाने पर भी FREE डिलीवरी • 9 AM – 10 PM', em: '🛵', action: function() { scrollToSection('secFood'); } },
+  { bg: 'from-[#0E801E] to-[#15803D]', badgeEn: 'ALL 8 EATERIES', badgeHi: '8 बेस्ट रेस्टोरेंट', titleEn: 'Hot Food & Fresh Sweets', titleHi: 'गरमा-गरम खाना और मिठाइयाँ', subEn: 'Bittu, Sanju, Sonanchal, Honey, Sonu & more', subHi: 'बिट्टू, संजू, सोनांचल, हनी, सोनू का ढाबा', em: '🍛', action: function() { scrollToSection('secPartners'); } },
+  { bg: 'from-[#D97706] to-[#B45309]', badgeEn: 'RIDE BOOKING', badgeHi: 'राइड बुकिंग', titleEn: 'Book Bike, Auto or Car', titleHi: 'बाइक, ऑटो या कार बुक करें', subEn: 'Fast pickup across Deolond, Chachai & Bakeli', subHi: 'देवलोंद, चचाई और बकेली में तुरंत पिकअप', em: '🛺', action: function() { openRideModal(); } },
+  { bg: 'from-[#1D4ED8] to-[#1E3A8A]', badgeEn: 'DSP SERVICE CENTER', badgeHi: 'DSP सर्विस सेंटर', titleEn: 'LED TV, Mobile, AC & Home Repair', titleHi: 'LED टीवी, मोबाइल, AC और होम सर्विस', subEn: 'Electrician, Plumber, Carpenter & POP Visits', subHi: 'इलेक्ट्रीशियन, प्लंबर, कारपेंटर और POP विज़िट', em: '📺', action: function() { openCategoryModal('service_center'); } }
 ];
 
-/* =========================================================
-   CATEGORIES (Snacks & Drinks, Beauty, Spotlight REMOVED;
-   Household Essentials = exact 5 requested categories!)
-   ========================================================= */
-const CATEGORY_META = {
-  // Food & Restaurants
+/* Categories */
+var CATEGORY_META = {
   food_veg: { group: 'food', nameEn: 'Meals & Thali', nameHi: 'खाना व थाली', subEn: 'Parathe, Paneer & Ghar jaisa khana', subHi: 'पराठे, पनीर और घर जैसा खाना', em: '🍛', bg: ['#FEF3C7', '#FDE68A'], subs: [] },
   sweets_snacks: { group: 'food', nameEn: 'Samosa & Sweets', nameHi: 'समोसा व मिठाई', subEn: 'Kalakand, Rasgulla, Namkeen & Chai', subHi: 'कलाकंद, रसगुल्ला, नमकीन और चाय', em: '🥟', bg: ['#FFEDD5', '#FED7AA'], subs: [] },
   bakery_fastfood: { group: 'food', nameEn: 'Bakery & Fastfood', nameHi: 'बेकरी व फास्टफूड', subEn: 'Pizza, Burger, Cake & Ice Cream', subHi: 'पिज़्ज़ा, बर्गर, केक और आइसक्रीम', em: '🍕', bg: ['#FCE7F3', '#FBCFE8'], subs: [] },
   non_veg: { group: 'food', nameEn: 'Non-Veg Food', nameHi: 'नॉन-वेज खाना', subEn: 'Chicken, Mutton, Fish & Egg Curry', subHi: 'चिकन, मटन, मछली और अंडा करी', em: '🍗', bg: ['#FEE2E2', '#FECACA'], isNonVeg: true, subs: [] },
-
-  // Grocery & Kitchen
   vegetables_fruits: { group: 'grocery', nameEn: 'Fruits & Sabzi', nameHi: 'फल व सब्ज़ी', subEn: 'Fresh farm vegetables & seasonal fruits', subHi: 'ताज़ी सब्ज़ियाँ और मौसमी फल', em: '🥔', bg: ['#DCFCE7', '#BBF7D0'], subs: [] },
   grocery_staples: { group: 'grocery', nameEn: 'Atta, Dal & Oil', nameHi: 'आटा, दाल, तेल', subEn: 'Daily kirana essentials', subHi: 'रोज़मर्रा का किराना सामान', em: '🌾', bg: ['#FEF9C3', '#FDE047'], subs: [] },
   dairy_eggs: { group: 'grocery', nameEn: 'Dairy & Eggs', nameHi: 'दूध व अंडे', subEn: 'Fresh milk, butter & farm eggs', subHi: 'ताज़ा दूध, मक्खन और अंडे', em: '🥛', bg: ['#E0F2FE', '#BAE6FD'], subs: [] },
   meat_fish: { group: 'grocery', nameEn: 'Fresh Meat & Fish', nameHi: 'कच्चा मीट व मछली', subEn: 'Min. 1 kg order • Ready to cook', subHi: 'न्यूनतम 1 kg ऑर्डर • ताज़ा कट', em: '🥩', bg: ['#FEE2E2', '#FCA5A5'], isNonVeg: true, noticeEn: 'Minimum 1 kg order for chicken, mutton & fish.', noticeHi: 'चिकन, मटन व मछली के लिए कम से कम 1 kg ऑर्डर करें।', subs: [] },
-
-  // Household Essentials (EXACT 5 CATEGORIES)
   electronics: {
     group: 'household', nameEn: 'Electronics', nameHi: 'इलेक्ट्रॉनिक्स',
     subEn: 'Home Appliances, Gadgets & Accessories', subHi: 'होम अप्लायंस और मोबाइल एक्सेसरीज़',
@@ -643,317 +643,4 @@ const CATEGORY_META = {
       { id: 'LED TV Repair', hi: 'LED टीवी रिपेयर' },
       { id: 'Mobile Repair', hi: 'मोबाइल रिपेयर' },
       { id: 'Induction Cooktop Repair', hi: 'इंडक्शन रिपेयर' },
-      { id: 'Mixer Grinder & Juicer Repair', hi: 'मिक्सर ग्राइंडर रिपेयर' },
-      { id: 'Washing Machine Repair', hi: 'वाशिंग मशीन रिपेयर' },
-      { id: 'Air Conditioner Repair', hi: 'AC रिपेयर' },
-      { id: 'Fridge & Freezer Repair', hi: 'फ्रिज रिपेयर' },
-      { id: 'Fan & Water Cooler Repair', hi: 'पंखा व कूलर रिपेयर' }
-    ]
-  },
-  home_services: {
-    group: 'household', nameEn: 'Home Service', nameHi: 'होम सर्विस',
-    subEn: 'Electrician, Plumber, Carpenter & POP', subHi: 'इलेक्ट्रीशियन, प्लंबर, कारपेंटर, POP',
-    em: '🏠', bg: ['#FEF3C7', '#FCD34D'],
-    noticeEn: 'Trained local technicians at your doorstep.',
-    noticeHi: 'भरोसेमंद लोकल टेक्नीशियन सीधे आपके घर।',
-    subs: [
-      { id: 'Electrician Visit', hi: 'इलेक्ट्रीशियन विज़िट' },
-      { id: 'Plumber Visit', hi: 'प्लंबर विज़िट' },
-      { id: 'Carpenter Visit', hi: 'कारपेंटर विज़िट' },
-      { id: 'Cleaner Visit', hi: 'क्लीनर विज़िट' },
-      { id: 'POP & False Ceiling', hi: 'POP व फाल्स सीलिंग' }
-    ]
-  },
-
-  // Accessible via Quick Action strip
-  medicine_lab: {
-    group: 'hidden', nameEn: 'Medicine & Lab', nameHi: 'दवाइयाँ व लैब',
-    subEn: 'First Aid, Essentials & Blood Test', subHi: 'फर्स्ट एड और ब्लड टेस्ट पिकअप',
-    em: '💊', bg: ['#ECFDF5', '#A7F3D0'],
-    noticeEn: 'Share prescription on WhatsApp or call for medicines.',
-    noticeHi: 'दवाइयों के लिए पर्चा WhatsApp करें या कॉल करें।',
-    subs: []
-  }
-};
-
-/* =========================================================
-   12 PARTNERS
-   ========================================================= */
-const PARTNERS = [
-  { id: 'bittu', group: 'food', nameEn: 'Bittu ki Kutiya', nameHi: 'बिट्टू की कुटिया', rating: '4.5', eta: '25–35 min', badge: 'Pure Veg', vegType: 'veg', em: '🫓', bg: ['#FEF3C7', '#F59E0B'], descEn: 'Stuffed Parathe, Chhole, Curd & Nashta', descHi: 'पराठे, छोले, दही, चटनी व नाश्ता' },
-  { id: 'sonanchal', group: 'food', nameEn: 'Sonanchal Snacks & Sweets', nameHi: 'सोनांचल स्नैक्स एंड स्वीट्स', rating: '4.7', eta: '20–30 min', badge: 'Pure Veg', vegType: 'veg', em: '🍮', bg: ['#FFEDD5', '#FB923C'], descEn: 'Famous Samosa, Kalakand & Desi Sweets', descHi: 'फेमस समोसा, कलाकंद और देसी मिठाई' },
-  { id: 'sanju', group: 'food', nameEn: 'Sanju ki Haveli', nameHi: 'संजू की हवेली', rating: '4.6', eta: '30–40 min', badge: 'Veg & Non-Veg', vegType: 'both', em: '🍲', bg: ['#FEE2E2', '#F59E0B'], descEn: 'Paneer Curries, Biryani & Tandoori', descHi: 'पनीर सब्ज़ी, बिरयानी और तंदूरी रोटी' },
-  { id: 'mausi', group: 'food', nameEn: 'Mausi Kitchen', nameHi: 'मौसी किचन', rating: '4.5', eta: '25–35 min', badge: 'Pure Veg', vegType: 'veg', em: '🍱', bg: ['#DCFCE7', '#4ADE80'], descEn: 'Ghar Jaisa Khana, Dal Tadka & Thali', descHi: 'घर जैसा खाना, दाल तड़का और थाली' },
-  { id: 'balaji', group: 'food', nameEn: 'Balaji Snacks & Sweets', nameHi: 'बालाजी स्नैक्स एंड स्वीट्स', rating: '4.4', eta: '20–30 min', badge: 'Pure Veg', vegType: 'veg', em: '🥟', bg: ['#FEF9C3', '#FACC15'], descEn: 'Samosa, Kachori, Jalebi & Namkeen', descHi: 'समोसा, कचौड़ी, जलेबी व नमकीन' },
-  { id: 'honey', group: 'food', nameEn: 'Honey Bakery + Fastfood', nameHi: 'हनी बेकरी + फास्टफूड', rating: '4.5', eta: '25–35 min', badge: 'Pure Veg', vegType: 'veg', em: '🍕', bg: ['#FCE7F3', '#F472B6'], descEn: 'Pizza, Burger, Cakes & Ice Cream', descHi: 'पिज़्ज़ा, बर्गर, केक और आइसक्रीम' },
-  { id: 'gupta', group: 'food', nameEn: "Gupta's Snacks & Sweets", nameHi: 'गुप्ता स्नैक्स एंड स्वीट्स', rating: '4.4', eta: '20–30 min', badge: 'Pure Veg', vegType: 'veg', em: '🥘', bg: ['#FFEDD5', '#FBBF24'], descEn: 'Chhole Bhature, Pav Bhaji & Barfi', descHi: 'छोले भटूरे, पाव भाजी और बर्फी' },
-  { id: 'sonu', group: 'food', nameEn: 'Sonu ka Dhaba', nameHi: 'सोनू का ढाबा', rating: '4.6', eta: '30–40 min', badge: 'Non-Veg Only', vegType: 'nonveg', em: '🍗', bg: ['#FEE2E2', '#EF4444'], descEn: 'Deshi Chicken, Mutton, Fish & Egg', descHi: 'देसी चिकन, मटन, मछली और अंडा करी' },
-  { id: 'kirana', group: 'grocery', nameEn: 'Bansagar Fresh Kirana & Sabzi', nameHi: 'बाणसागर फ्रेश किराना व सब्ज़ी', rating: '4.7', eta: '20–30 min', badge: 'Fresh Daily', vegType: 'veg', em: '🥦', bg: ['#DCFCE7', '#22C55E'], descEn: 'Sabzi, Fruits, Atta, Dal, Oil & Dairy', descHi: 'सब्ज़ी, फल, आटा, दाल, तेल और दूध' },
-  { id: 'meat', group: 'meat', nameEn: 'Fresh Meat, Fish & Eggs', nameHi: 'ताज़ा मीट, मछली व अंडे', rating: '4.6', eta: '25–35 min', badge: 'Non-Veg • Min 1kg', vegType: 'nonveg', em: '🥩', bg: ['#FECACA', '#DC2626'], descEn: 'Raw Chicken, Mutton, Rohu & Farm Eggs', descHi: 'कच्चा चिकन, मटन, रोहू मछली व अंडे' },
-  { id: 'retail', group: 'services', nameEn: 'Bansagar Electronics, Gifts & Decor', nameHi: 'इलेक्ट्रॉनिक्स, गिफ्ट व डेकोर', rating: '4.5', eta: '30–60 min', badge: 'Retail Store', vegType: 'none', em: '🎁', bg: ['#E0E7FF', '#818CF8'], descEn: 'Appliances, Gadgets, Toys & Plants', descHi: 'अप्लायंस, गैजेट, खिलौने और पौधे' },
-  { id: 'dsp', group: 'services', nameEn: 'DSP Service Center & Home Services', nameHi: 'DSP सर्विस सेंटर व होम सर्विस', rating: '4.8', eta: 'Doorstep Visit', badge: 'Trusted Tech', vegType: 'none', em: '🔧', bg: ['#DBEAFE', '#3B82F6'], descEn: 'LED TV, Mobile, AC, Plumber & Electrician', descHi: 'LED टीवी, मोबाइल, AC, प्लंबर व POP' }
-];
-
-/* =========================================================
-   ITEMS (Authentic descriptions EN+HI, accurate veg/non-veg/null dots)
-   ========================================================= */
-const mk = (id, partnerId, cat, sub, sec, secHi, nameEn, nameHi, price, veg, spicy, reordered, descEn, descHi, unit, em, bg, extra) =>
-  Object.assign({ id, partnerId, cat, sub, sec, secHi, nameEn, nameHi, price, veg, spicy, reordered, descEn, descHi, unit, em, bg, img: '', inStock: true }, extra || {});
-
-const ITEMS = [
-  // Bittu ki Kutiya
-  mk('bk1','bittu','food_veg','','Parathe & Combos','पराठे और कॉम्बो','Aloo Paratha Combo','आलू पराठा कॉम्बो',80,true,1,true,'Two hot stuffed aloo parathas served with tangy chhole, fresh curd and green chutney.','गरमा-गरम 2 आलू पराठे, चटपटे छोले, ताज़ा दही और हरी चटनी के साथ।','2 pcs + Combo','🫓',['#FEF3C7','#FCD34D']),
-  mk('bk2','bittu','food_veg','','Parathe & Combos','पराठे और कॉम्बो','Paneer Paratha Combo','पनीर पराठा कॉम्बो',110,true,1,true,'Spiced paneer-filled tawa parathas paired with chhole, thick curd and homemade chutney.','मसालेदार पनीर भरे पराठे, छोले, गाढ़े दही और चटनी के साथ।','2 pcs + Combo','🫓',['#FFEDD5','#FDBA74']),
-  mk('bk3','bittu','food_veg','','Parathe & Combos','पराठे और कॉम्बो','Gobhi Paratha Combo','गोभी पराठा कॉम्बो',90,true,1,false,'Crispy grated cauliflower parathas accompanied by chhole, cool curd and spicy pickle.','कुरकुरे गोभी पराठे छोले, दही और अचार के साथ।','2 pcs + Combo','🫓',['#FEF9C3','#FDE047']),
-  mk('bk4','bittu','sweets_snacks','','Nashta & Chai','नाश्ता और चाय','Special Poha & Chai','स्पेशल पोहा व चाय',45,true,0,true,'Fluffy Indori-style poha topped with sev, onions and lemon plus hot ginger tea.','सेव, प्याज़ और नींबू के साथ गरमा-गरम पोहा और अदरक वाली चाय।','1 Plate + Cup','🍵',['#ECFDF5','#A7F3D0']),
-  mk('bk5','bittu','food_veg','','Meals','खाना','Deluxe Veg Thali','डीलक्स वेज थाली',140,true,1,false,'Dal fry, seasonal sabzi, jeera rice, 4 butter rotis, salad, pickle and sweet.','दाल फ्राई, मौसमी सब्ज़ी, जीरा राइस, 4 बटर रोटी, सलाद और मीठा।','Full Thali','🍱',['#FEF3C7','#FBBF24']),
-
-  // Sonanchal Snacks & Sweets
-  mk('sn1','sonanchal','sweets_snacks','','Snacks','नमकीन व स्नैक्स','Famous Crispy Samosa','फेमस क्रिस्पी समोसा',30,true,1,true,'Golden crisp triangles filled with spiced potato and peas, served with sweet & green chutney.','मसालेदार आलू और मटर की भराई वाले सुनहरे कुरकुरे समोसे, दोनों चटनी के साथ।','2 pcs','🥟',['#FFEDD5','#FB923C']),
-  mk('sn2','sonanchal','sweets_snacks','','Sweets','ताज़ी मिठाइयाँ','Fresh Milk Kalakand','ताज़ा मिल्क कलाकंद',160,true,0,true,'Soft, grainy slow-reduced milk kalakand garnished lightly with pista and cardamom.','धीमी आंच पर बने दानेदार और नरम मिल्क कलाकंद, इलायची खुशबू के साथ।','250 g','🍮',['#FEF3C7','#FDE68A']),
-  mk('sn3','sonanchal','sweets_snacks','','Sweets','ताज़ी मिठाइयाँ','Soft Spongy Rasgulla','नरम स्पंजी रसगुल्ला',90,true,0,false,'Juicy cottage-cheese balls soaked in light fragrant sugar syrup.','हल्की मीठी चाशनी में डूबे हुए ताज़े और स्पंजी रसगुल्ले।','4 pcs','⚪',['#F3F4F6','#E5E7EB']),
-  mk('sn4','sonanchal','sweets_snacks','','Sweets','ताज़ी मिठाइयाँ','Desi Ghee Laddu','देसी घी लड्डू',140,true,0,false,'Aromatic roasted gram-flour laddus bound in pure ghee with melon seeds.','शुद्ध देसी घी और भुने बेसन के खुशबूदार लड्डू।','250 g','🟡',['#FEF9C3','#FACC15']),
-  mk('sn5','sonanchal','sweets_snacks','','Snacks','नमकीन व स्नैक्स','Crunchy Namkeen Mix','मिक्स नमकीन',80,true,1,false,'Fresh savoury mixture of sev, peanuts and spiced boondi for evening chai.','शाम की चाय के लिए सेव, मूंगफली और चटपटी बूंदी वाला ताज़ा मिक्सचर।','250 g','🥨',['#FFEDD5','#FED7AA']),
-
-  // Sanju ki Haveli (Mixed Veg & Non-Veg)
-  mk('sj1','sanju','food_veg','','Paneer Specials','पनीर स्पेशल','Matar Paneer','मटर पनीर',285,true,1,true,'Creamy, delicious and rich peas paneer curry finished with fresh grated paneer.','क्रीमी और स्वादिष्ट मटर पनीर करी, ताज़े कद्दूकस पनीर के साथ।','Full • customisable','🍛',['#FFEDD5','#FB923C']),
-  mk('sj2','sanju','food_veg','','Paneer Specials','पनीर स्पेशल','Paneer Chatpata','पनीर चटपटा',310,true,2,true,'Tangy dish of soft paneer cooked in bold varied spices with green chilies and onion.','तेज़ मसालों, हरी मिर्च और प्याज़ के तड़के वाली चटपटी पनीर डिश।','Full • customisable','🌶️',['#FEE2E2','#F97316']),
-  mk('sj3','sanju','food_veg','','Paneer Specials','पनीर स्पेशल','Kadhai Paneer','कड़ाही पनीर',295,true,1,true,'Chunky cottage cheese tossed with bell peppers in freshly pounded kadhai masala.','ताज़े कड़ाही मसाले में शिमला मिर्च और प्याज़ के साथ भुना पनीर।','Full','🍲',['#FFEDD5','#F59E0B']),
-  mk('sj4','sanju','food_veg','','Paneer Specials','पनीर स्पेशल','Paneer Butter Masala','पनीर बटर मसाला',300,true,0,false,'Velvety tomato-cashew gravy simmered in butter with melt-in-mouth paneer cubes.','मक्खन और काजू-टमाटर की स्मूद ग्रेवी में पका नरम पनीर।','Full','🧈',['#FEF3C7','#FB923C']),
-  mk('sj5','sanju','non_veg','','Non-Veg Curries','नॉन-वेज करी','Dhaba Egg Curry','ढाबा अंडा करी',160,false,1,false,'Two boiled golden-fried eggs simmered in spicy onion-tomato gravy.','मसालेदार प्याज़-टमाटर ग्रेवी में पके 2 तले हुए अंडे।','2 Eggs','🥚',['#FEE2E2','#FCA5A5']),
-  mk('sj6','sanju','non_veg','','Non-Veg Curries','नॉन-वेज करी','Special Chicken Curry','स्पेशल चिकन करी',260,false,2,true,'Tender bone-in chicken slow-cooked in roasted whole spices and rich gravy.','खड़े भुने मसालों और गाढ़ी ग्रेवी में धीमी आंच पर पका स्वादिष्ट चिकन।','Half Plate','🍗',['#FEE2E2','#F87171']),
-  mk('sj7','sanju','non_veg','','Biryani & Breads','बिरयानी व रोटी','Chicken Dum Biryani','चिकन दम बिरयानी',220,false,1,true,'Long-grain aromatic basmati rice layered with juicy spiced chicken and saffron.','मसालेदार चिकन के साथ दम पर पकी खुशबूदार बासमती बिरयानी।','Full Box','🍚',['#FEF3C7','#F87171']),
-  mk('sj8','sanju','food_veg','','Biryani & Breads','बिरयानी व रोटी','Butter Tandoori Roti','बटर तंदूरी रोटी',20,true,0,false,'Crisp clay-oven whole wheat roti brushed generously with butter.','तंदूर में सिकी कुरकुरी और मक्खन लगी गेहूं की रोटी।','1 pc','🫓',['#FEF9C3','#FDE68A']),
-
-  // Mausi Kitchen
-  mk('mk1','mausi','food_veg','','Homestyle Meals','घर जैसा खाना','Ghar Jaisa Dal Tadka','घर जैसा दाल तड़का',110,true,1,true,'Yellow arhar dal tempered with desi ghee, cumin, garlic and dried red chili.','देसी घी, जीरा, लहसुन और लाल मिर्च के तड़के वाली पीली दाल।','Full Bowl','🍲',['#FEF3C7','#FACC15']),
-  mk('mk2','mausi','food_veg','','Homestyle Meals','घर जैसा खाना','Mix Veg Sabzi','मिक्स वेज सब्ज़ी',120,true,1,false,'Light homestyle medley of beans, carrot, peas, cauliflower and paneer.','बीन्स, गाजर, मटर और गोभी की हल्की घर जैसी स्वादिष्ट सब्ज़ी।','Full Bowl','🥗',['#DCFCE7','#86EFAC']),
-  mk('mk3','mausi','food_veg','','Homestyle Meals','घर जैसा खाना','Rajma Chawal Bowl','राजमा चावल बाउल',125,true,1,true,'Hearty Punjabi-style red kidney bean curry served over steamed rice.','गाढ़े मसालेदार राजमा के साथ गरमा-गरम उबले चावल।','Full Bowl','🍚',['#FFEDD5','#FDBA74']),
-  mk('mk4','mausi','food_veg','','Homestyle Meals','घर जैसा खाना','Simple Tawa Roti Pack','तवा रोटी पैक (4 पीस)',40,true,0,false,'Four soft homemade wheat phulkas packed warm for lunch or dinner.','4 नरम घर जैसी गेहूं की तवा रोटियाँ।','4 pcs','🫓',['#F3F4F6','#E5E7EB']),
-
-  // Balaji Snacks & Sweets
-  mk('bl1','balaji','sweets_snacks','','Hot Snacks','गरम नाश्ता','Khasta Kachori','खस्ता कचौड़ी',35,true,1,true,'Flaky deep-fried moong dal kachoris served with spicy sabzi and chutney.','खस्ता मूंग दाल कचौड़ी, चटपटी सब्ज़ी और चटनी के साथ।','2 pcs','🍘',['#FFEDD5','#F59E0B']),
-  mk('bl2','balaji','sweets_snacks','','Hot Snacks','गरम नाश्ता','Crispy Desi Jalebi','गरमा-गरम जलेबी',70,true,0,true,'Crisp spiral jalebis soaked in warm kesar syrup, freshly fried.','ताज़ी तली और गरमा-गरम केसरिया चाशनी में डूबी कुरकुरी जलेबी।','250 g','🌀',['#FEF3C7','#FB923C']),
-  mk('bl3','balaji','sweets_snacks','','Sweets','मिठाइयाँ','Besan Laddu Box','बेसन लड्डू बॉक्स',130,true,0,false,'Melt-in-mouth roasted gram flour laddus prepared fresh every morning.','रोज़ सुबह ताज़ा बनने वाले दानेदार बेसन के लड्डू।','250 g','🟡',['#FEF9C3','#FDE047']),
-
-  // Honey Bakery + Fastfood
-  mk('hn1','honey','bakery_fastfood','','Fastfood','फास्टफूड','Veg Cheese Pizza','वेज चीज़ पिज़्ज़ा',179,true,1,true,'Loaded with onion, capsicum, corn and bubbling mozzarella cheese on soft base.','प्याज़, शिमला मिर्च, स्वीट कॉर्न और भरपूर मोज़रेला चीज़ वाला पिज़्ज़ा।','Medium 7"','🍕',['#FEF3C7','#F97316']),
-  mk('hn2','honey','bakery_fastfood','','Fastfood','फास्टफूड','Crispy Veg Burger','क्रिस्पी वेज बर्गर',79,true,1,true,'Golden spiced aloo-veggie patty with creamy mayo, lettuce and fresh bun.','कुरकुरी वेज पैटी, क्रीमी मेयो और सॉफ्ट बन के साथ बर्गर।','1 pc','🍔',['#FFEDD5','#FB923C']),
-  mk('hn3','honey','bakery_fastfood','','Fastfood','फास्टफूड','White Sauce Pasta','व्हाइट सॉस पास्ता',149,true,0,false,'Penne tossed in creamy garlic-herb cheese sauce with crisp veggies.','क्रीमी चीज़ सॉस और सब्ज़ियों के साथ बना स्वादिष्ट पास्ता।','Full Plate','🍝',['#FEF9C3','#E5E7EB']),
-  mk('hn4','honey','bakery_fastfood','','Bakery & Ice Cream','बेकरी व आइसक्रीम','Black Forest Cake','ब्लैक फॉरेस्ट केक',380,true,0,false,'Classic eggless chocolate sponge layered with fresh whipped cream and cherries.','ताज़ी क्रीम और चेरी लेयर वाला एगलेस चॉकलेट केक।','500 g','🎂',['#FCE7F3','#F472B6']),
-  mk('hn5','honey','bakery_fastfood','','Bakery & Ice Cream','बेकरी व आइसक्रीम','Chocolate Pastry','चॉकलेट पेस्ट्री',55,true,0,false,'Moist dark chocolate truffle slice topped with silky ganache.','सॉफ्ट और क्रीमी डार्क चॉकलेट ट्रफल पेस्ट्री।','1 pc','🍰',['#F3E8FF','#D8B4FE']),
-  mk('hn6','honey','bakery_fastfood','','Bakery & Ice Cream','बेकरी व आइसक्रीम','Vanilla Ice Cream Cup','वनीला आइसक्रीम कप',40,true,0,false,'Cool, creamy classic vanilla scoop chilled to perfection.','ठंडी और क्रीमी क्लासिक वनीला आइसक्रीम।','100 ml','🍨',['#E0F2FE','#BAE6FD']),
-
-  // Gupta's Snacks & Sweets
-  mk('gp1','gupta','sweets_snacks','','Chaat & Meals','चाट व नाश्ता','Chhole Bhature Plate','छोले भटूरे',80,true,1,true,'Two fluffy golden bhature with rich Amritsari chhole, onion and pickle.','2 फूले हुए भटूरे, चटपटे छोले, प्याज़ और अचार के साथ।','2 pcs + Chhole','🥘',['#FFEDD5','#FBBF24']),
-  mk('gp2','gupta','sweets_snacks','','Chaat & Meals','चाट व नाश्ता','Butter Pav Bhaji','बटर पाव भाजी',90,true,1,true,'Spiced mashed vegetable bhaji topped with butter alongside 2 toasted pav.','मक्खन से भरी चटपटी भाजी और 2 सिंके हुए पाव।','Full Plate','🍛',['#FEE2E2','#F59E0B']),
-  mk('gp3','gupta','sweets_snacks','','Sweets','मिठाइयाँ','Hot Gulab Jamun','गरमा-गरम गुलाब जामुन',75,true,0,false,'Soft khoya balls dipped in warm rose-cardamom sugar syrup.','इलायची वाली गुनगुनी चाशनी में डूबे नरम खोया गुलाब जामुन।','4 pcs','🍩',['#FEF3C7','#D97706']),
-
-  // Sonu ka Dhaba (Strictly Non-Veg!)
-  mk('so1','sonu','non_veg','','Dhaba Specials','ढाबा स्पेशल','Deshi Chicken Curry','देसी चिकन करी',250,false,2,true,'Fiery homestyle chicken curry cooked with fresh ground ginger-garlic masala.','ताज़े पिसे मसालों और अदरक-लहसुन के साथ बनी देसी चिकन करी।','Half • 4 pcs','🍗',['#FEE2E2','#EF4444']),
-  mk('so2','sonu','non_veg','','Dhaba Specials','ढाबा स्पेशल','Kadhai Chicken','कड़ाही चिकन',290,false,2,true,'Juicy chicken pieces wok-tossed with capsicum, onion and roasted coriander.','शिमला मिर्च और भुने मसालों में बना तीखा कड़ाही चिकन।','Half Plate','🍲',['#FECACA','#DC2626']),
-  mk('so3','sonu','non_veg','','Dhaba Specials','ढाबा स्पेशल','Special Mutton Curry','स्पेशल मटन करी',360,false,2,false,'Slow-braised tender goat meat simmered in aromatic dark dhaba gravy.','धीमी आंच पर गाढ़ी ग्रेवी में पका हुआ नरम मटन करी।','Half Plate','🍖',['#FEE2E2','#B91C1C']),
-  mk('so4','sonu','non_veg','','Dhaba Specials','ढाबा स्पेशल','Rohu Fish Fry','रोहू मछली फ्राई',210,false,1,false,'Crisp marinated Rohu steaks shallow-fried with lemon and chaat masala.','नींबू और मसाले के साथ कुरकुरी तली हुई ताज़ी रोहू मछली।','4 pcs','🐟',['#DBEAFE','#60A5FA']),
-  mk('so5','sonu','non_veg','','Dhaba Specials','ढाबा स्पेशल','Spicy Egg Bhurji','तीखी अंडा भुर्जी',90,false,1,false,'Scrambled 3-egg masala cooked with onions, tomatoes, coriander and green chili.','प्याज़, टमाटर और हरी मिर्च के साथ बनी 3 अंडों की भुर्जी।','3 Eggs','🍳',['#FEF3C7','#EF4444']),
-
-  // Bansagar Fresh Kirana & Sabzi
-  mk('kr1','kirana','vegetables_fruits','','Fresh Sabzi','ताज़ी सब्ज़ियाँ','Fresh Potato (Aloo)','ताज़ा आलू',30,true,0,true,'Clean farm-fresh potatoes ideal for daily curries and fries.','रोज़ के खाने और सब्ज़ी के लिए साफ़ व ताज़े आलू।','1 kg','🥔',['#FEF3C7','#D6D3D1']),
-  mk('kr2','kirana','vegetables_fruits','','Fresh Sabzi','ताज़ी सब्ज़ियाँ','Fresh Onion (Pyaz)','ताज़ा प्याज़',40,true,0,true,'Crisp red medium-sized onions packed fresh daily.','रोज़ाना ताज़े छांटे गए लाल और सूखे प्याज़।','1 kg','🧅',['#FCE7F3','#F9A8D4']),
-  mk('kr3','kirana','vegetables_fruits','','Fresh Sabzi','ताज़ी सब्ज़ियाँ','Red Tomato (Tamatar)','लाल टमाटर',35,true,0,true,'Ripe juicy local red tomatoes great for gravies and salads.','ग्रेवी और सलाद के लिए रसीले लाल टमाटर।','1 kg','🍅',['#FEE2E2','#F87171']),
-  mk('kr4','kirana','vegetables_fruits','','Fresh Sabzi','ताज़ी सब्ज़ियाँ','Cauliflower (Gobhi)','फूलगोभी',40,true,0,false,'Tight white fresh cauliflower head handpicked from mandi.','मंडी से लाई हुई ताज़ी और सफ़ेद फूलगोभी।','1 pc (~600g)','🥦',['#DCFCE7','#86EFAC']),
-  mk('kr5','kirana','vegetables_fruits','','Fresh Sabzi','ताज़ी सब्ज़ियाँ','Ladyfinger (Bhindi)','ताज़ी भिंडी',30,true,0,false,'Tender green bhindi ideal for crispy stir-fry sabzi.','नरम और ताज़ी हरी भिंडी।','500 g','🥒',['#DCFCE7','#4ADE80']),
-  mk('kr6','kirana','vegetables_fruits','','Fresh Fruits','ताज़े फल','Ripe Banana (Kela)','पके केले',50,true,0,true,'Sweet naturally ripened yellow bananas for instant energy.','मीठे और ताज़े पके हुए पीले केले।','1 Dozen','🍌',['#FEF9C3','#FACC15']),
-  mk('kr7','kirana','vegetables_fruits','','Fresh Fruits','ताज़े फल','Kashmiri Apple (Seb)','कश्मीरी सेब',160,true,0,false,'Crisp, juicy sweet red apples sorted fresh.','ताज़े, रसीले और कुरकुरे लाल सेब।','1 kg','🍎',['#FEE2E2','#EF4444']),
-  mk('kr8','kirana','vegetables_fruits','','Fresh Fruits','ताज़े फल','Fresh Papaya (Papita)','ताज़ा पपीता',60,true,0,false,'Sweet ripe papaya rich in fibre and goodness.','मीठा और पका हुआ ताज़ा पपीता।','1 kg','🍈',['#FFEDD5','#FB923C']),
-  mk('kr9','kirana','grocery_staples','','Daily Staples','किराना सामान','Chakki Fresh Atta','चक्की फ्रेश आटा',225,true,0,true,'Soft whole-wheat chakki flour for fluffy everyday rotis.','नरम रोटियों के लिए शुद्ध गेहूं का चक्की आटा।','5 kg Pack','🌾',['#FEF3C7','#FCD34D']),
-  mk('kr10','kirana','grocery_staples','','Daily Staples','किराना सामान','Basmati Rice','बासमती चावल',110,true,0,false,'Long aromatic grains ideal for pulao and daily steamed rice.','पुलाव और रोज़ाना के लिए खुशबूदार लंबे दाने वाला चावल।','1 kg','🍚',['#F3F4F6','#D1D5DB']),
-  mk('kr11','kirana','grocery_staples','','Daily Staples','किराना सामान','Toor Dal (Arhar)','तूर दाल (अरहर)',165,true,0,false,'Unpolished protein-rich yellow split pigeon peas.','बढ़िया क्वालिटी की साफ़ पीली अरहर दाल।','1 kg','🥣',['#FEF9C3','#F59E0B']),
-  mk('kr12','kirana','grocery_staples','','Daily Staples','किराना सामान','Kachi Ghani Mustard Oil','सरसों तेल (कच्ची घानी)',160,true,0,false,'Pure pungent mustard oil ideal for Indian cooking and tadka.','शुद्ध कच्ची घानी सरसों का तेल।','1 Litre','🫙',['#FEF3C7','#D97706']),
-  mk('kr13','kirana','dairy_eggs','','Dairy','डेयरी','Full Cream Milk','फुल क्रीम दूध',68,true,0,true,'Fresh thick chilled full-cream milk pouch delivered morning & evening.','गाढ़ा और ताज़ा फुल क्रीम दूध पैकेट।','1 Litre','🥛',['#E0F2FE','#BAE6FD']),
-  mk('kr14','kirana','dairy_eggs','','Dairy','डेयरी','Salted Butter','बटर पैक',58,true,0,false,'Rich creamy salted butter for parathas, pav bhaji and toast.','पराठे और टोस्ट के लिए स्वादिष्ट मक्खन।','100 g','🧈',['#FEF9C3','#FDE047']),
-
-  // Fresh Meat, Fish & Eggs (RED Non-Veg dot on ALL!)
-  mk('mt1','meat','meat_fish','','Fresh Meat','कच्चा मीट','Fresh Chicken Curry Cut','ताज़ा चिकन करी कट',260,false,0,true,'Skinless fresh farm chicken cleanly cut for curries. Min. 1 kg order.','साफ़ कटा हुआ ताज़ा चिकन (न्यूनतम 1 kg ऑर्डर)।','1 kg • Min 1kg','🍗',['#FEE2E2','#F87171'],{minKg:1}),
-  mk('mt2','meat','meat_fish','','Fresh Meat','कच्चा मीट','Chicken Boneless Cut','बोनलेस चिकन कट',320,false,0,false,'Tender boneless breast & thigh cuts ideal for tikka or fry. Min. 1 kg order.','टिक्का या फ्राई के लिए साफ़ बोनलेस चिकन (न्यूनतम 1 kg)।','1 kg • Min 1kg','🥩',['#FECACA','#EF4444'],{minKg:1}),
-  mk('mt3','meat','meat_fish','','Fresh Meat','कच्चा मीट','Fresh Mutton Curry Cut','ताज़ा मटन करी कट',720,false,0,false,'Fresh tender goat meat mixed bone-in pieces for rich curries. Min. 1 kg order.','ताज़ा नरम मटन करी कट (न्यूनतम 1 kg ऑर्डर)।','1 kg • Min 1kg','🍖',['#FEE2E2','#DC2626'],{minKg:1}),
-  mk('mt4','meat','meat_fish','','Fresh Fish','ताज़ी मछली','Fresh Rohu Fish Cut','ताज़ी रोहू मछली',240,false,0,false,'Freshwater Rohu cleaned and sliced into steaks. Min. 1 kg order.','साफ़ कटी हुई ताज़ी रोहू मछली (न्यूनतम 1 kg)।','1 kg • Min 1kg','🐟',['#DBEAFE','#60A5FA'],{minKg:1}),
-  mk('mt5','meat','dairy_eggs','','Farm Eggs','फार्म अंडे','Farm Fresh Eggs (12 pcs)','ताज़े फार्म अंडे (12 पीस)',85,false,0,true,'Clean brown & white farm-fresh eggs packed safely in carton.','साफ़ और ताज़े फार्म अंडे, सुरक्षित पैकिंग में।','12 pcs (1 Dozen)','🥚',['#FEF3C7','#FCA5A5']),
-
-  // Bansagar Electronics, Gifts & Decor (veg: null -> NO FOOD DOT!)
-  mk('el1','retail','electronics','Home Appliance','Electronics','इलेक्ट्रॉनिक्स','Electric Kettle 1.5L','इलेक्ट्रिक केतली 1.5L',699,null,0,true,'Stainless steel rapid-boil electric kettle with auto shut-off.','ऑटो शट-ऑफ वाली स्टेनलेस स्टील तेज़ पानी गर्म करने की केतली।','1 pc','🫖',['#E0E7FF','#A5B4FC']),
-  mk('el2','retail','electronics','Home Appliance','Electronics','इलेक्ट्रॉनिक्स','Mixer Grinder 500W','मिक्सर ग्राइंडर 500W',1899,null,0,false,'Durable copper-motor mixer grinder with 3 stainless jars.','3 स्टील जार वाला 500W कॉपर मोटर मिक्सर ग्राइंडर।','3 Jars Set','⚙️',['#DBEAFE','#93C5FD']),
-  mk('el3','retail','electronics','Home Appliance','Electronics','इलेक्ट्रॉनिक्स','Induction Cooktop 2000W','इंडक्शन कुकटॉप 2000W',1699,null,0,false,'Push-button energy-saving induction cooktop with preset modes.','बिजली बचाने वाला 2000W इंडक्शन कुकटॉप।','1 pc','🔥',['#E0E7FF','#C7D2FE']),
-  mk('el4','retail','electronics','Gadget & Mobile Accessories','Electronics','इलेक्ट्रॉनिक्स','33W Fast Charger Adapter','33W फास्ट चार्जर',499,null,0,true,'Compact safe fast-charging wall adapter compatible with Type-C phones.','सुरक्षित और तेज़ चार्जिंग वाला 33W मोबाइल चार्जर।','1 pc','🔌',['#F3E8FF','#D8B4FE']),
-  mk('el5','retail','electronics','Gadget & Mobile Accessories','Electronics','इलेक्ट्रॉनिक्स','Bluetooth Neckband','ब्लूटूथ नेकबैंड',599,null,0,true,'Deep bass wireless neckband with long battery backup and clear mic.','अच्छे बेस और लंबी बैटरी वाला वायरलेस नेकबैंड।','1 pc','🎧',['#E0E7FF','#818CF8']),
-  mk('el6','retail','electronics','Gadget & Mobile Accessories','Electronics','इलेक्ट्रॉनिक्स','Braided Type-C Data Cable','टाइप-C डेटा केबल',149,null,0,false,'Fast-charge tangle-free braided USB Type-C charging cable.','मज़बूत और फास्ट चार्जिंग टाइप-C डेटा केबल।','1 m','🔋',['#DBEAFE','#BAE6FD']),
-
-  mk('gt1','retail','gifts_toys','','Gifts & Toys','गिफ्ट और खिलौने','Soft Teddy Bear (30 cm)','सॉफ्ट टेडी बियर',349,null,0,true,'Huggable plush teddy bear perfect for birthdays and gifting.','बर्थडे और गिफ्ट के लिए मुलायम प्यारा टेडी बियर।','1 pc','🧸',['#FCE7F3','#F9A8D4']),
-  mk('gt2','retail','gifts_toys','','Gifts & Toys','गिफ्ट और खिलौने','Remote Control Car','रिमोट कंट्रोल कार',499,null,0,true,'Rechargeable high-speed RC toy car with LED headlights.','बच्चों के लिए LED लाइट वाली रिमोट कंट्रोल रेसिंग कार।','1 Set','🏎️',['#DBEAFE','#60A5FA']),
-  mk('gt3','retail','gifts_toys','','Gifts & Toys','गिफ्ट और खिलौने','Designer Photo Frame','डिज़ाइनर फोटो फ्रेम',249,null,0,false,'Sleek wall/table photo frame ideal for gifting loved ones.','दीवार या टेबल के लिए आकर्षक फोटो फ्रेम।','1 pc','🖼️',['#FEF3C7','#FCD34D']),
-
-  mk('hd1','retail','home_decor','Interior Improvement','Home Decor','होम डेकोर','Decorative LED Wall Light','डेकोरेटिव LED वॉल लाइट',399,null,0,true,'Warm modern indoor wall sconce light to brighten living spaces.','घर की दीवार को नया लुक देने वाली वॉर्म LED वॉल लाइट।','1 pc','💡',['#FEF9C3','#FDE047']),
-  mk('hd2','retail','home_decor','Interior Improvement','Home Decor','होम डेकोर','3D Wallpaper Sticker Roll','3D वॉलपेपर रोल',299,null,0,false,'Self-adhesive waterproof brick-pattern wall sticker roll.','पानी से सुरक्षित और आसानी से चिपकने वाला 3D वॉलपेपर रोल।','1 Roll','🧱',['#F3F4F6','#D1D5DB']),
-  mk('hd3','retail','home_decor','Interior Improvement','Home Decor','होम डेकोर','Modern Wall Clock','मॉडर्न वॉल क्लॉक',499,null,0,false,'Silent sweep quartz wall clock with clean easy-read dial.','बिना आवाज़ वाली स्टाइलिश मॉडर्न दीवार घड़ी।','1 pc','🕰️',['#E0E7FF','#A5B4FC']),
-  mk('hd4','retail','home_decor','Interior Improvement','Home Decor','होम डेकोर','Cushion Cover Set (5 pcs)','कुशन कवर सेट (5 पीस)',449,null,0,false,'Soft printed sofa cushion covers with smooth concealed zipper.','सोफे के लिए सॉफ्ट प्रिंटेड 5 कुशन कवर का सेट।','Set of 5','🛋️',['#FCE7F3','#FBCFE8']),
-  mk('hd5','retail','home_decor','Plants','Home Decor','होम डेकोर','Money Plant in Ceramic Pot','मनी प्लांट (गमले सहित)',249,null,0,true,'Lush air-purifying indoor money plant potted in ceramic planter.','सेरेमिक गमले में लगा हरा-भरा इनडोर मनी प्लांट।','1 Plant + Pot','🪴',['#DCFCE7','#4ADE80']),
-  mk('hd6','retail','home_decor','Plants','Home Decor','होम डेकोर','Snake Plant Indoor','स्नेक प्लांट इनडोर',299,null,0,false,'Low-maintenance hardy indoor snake plant in decorative pot.','कम देखभाल वाला मज़बूत इनडोर स्नेक प्लांट।','1 Plant + Pot','🌿',['#ECFDF5','#86EFAC']),
-
-  // DSP Service Center & Home Services (veg: null -> NO FOOD DOT!)
-  mk('sv1','dsp','service_center','LED TV Repair','Service Center','सर्विस सेंटर','LED TV Repair Checkup','LED टीवी रिपेयर जाँच',199,null,0,true,'Inspection for backlight, dead motherboard, no-display or sound issues. Parts extra.','बैकलाइट, नो-डिस्प्ले या मदरबोर्ड समस्या की जाँच। पार्ट्स अलग से।','Checkup / Visit','📺',['#DBEAFE','#60A5FA']),
-  mk('sv2','dsp','service_center','Mobile Repair','Service Center','सर्विस सेंटर','Mobile Repair & Combo','मोबाइल रिपेयर व कॉम्बो',149,null,0,true,'Inspection for display combo, charging jack, battery & software servicing.','डिस्प्ले कॉम्बो, चार्जिंग पिन, बैटरी या सॉफ्टवेयर की जाँच।','Checkup','📱',['#E0E7FF','#818CF8']),
-  mk('sv3','dsp','service_center','Induction Cooktop Repair','Service Center','सर्विस सेंटर','Induction Cooktop Repair','इंडक्शन कुकटॉप रिपेयर',149,null,0,false,'IGBT, bridge rectifier, power supply & coil testing and repair.','IGBT, पावर सप्लाई व कॉइल की जाँच और रिपेयर।','Service Charge','🔌',['#FEF3C7','#F59E0B']),
-  mk('sv4','dsp','service_center','Mixer Grinder & Juicer Repair','Service Center','सर्विस सेंटर','Mixer & Juicer Repair','मिक्सर व जूसर रिपेयर',99,null,0,false,'Coupler, carbon brush, jar bush and motor servicing.','कपलर, कार्बन ब्रश, जार बुश और मोटर सर्विसिंग।','Service Charge','⚙️',['#F3F4F6','#9CA3AF']),
-  mk('sv5','dsp','service_center','Washing Machine Repair','Service Center','सर्विस सेंटर','Washing Machine Repair','वाशिंग मशीन रिपेयर',199,null,0,false,'Semi & fully automatic motor, drain, timer and PCB checkup.','सेमी व ऑटोमैटिक मोटर, ड्रेन, टाइमर और PCB की जाँच।','Visit Charge','🧺',['#E0F2FE','#38BDF8']),
-  mk('sv6','dsp','service_center','Air Conditioner Repair','Service Center','सर्विस सेंटर','AC Repair & Gas Check','AC रिपेयर व गैस जाँच',299,null,0,false,'Split/Window AC cooling check, filter wash and gas pressure diagnosis.','AC कूलिंग, सर्विसिंग और गैस प्रेशर की जाँच।','Visit Charge','❄️',['#E0F2FE','#0EA5E9']),
-  mk('sv7','dsp','service_center','Fridge & Freezer Repair','Service Center','सर्विस सेंटर','Fridge & Freezer Repair','फ्रिज व फ्रीज़र रिपेयर',199,null,0,false,'No-cooling, thermostat, relay and compressor checkup at home.','कूलिंग न होना, थर्मोस्टेट व कंप्रेसर की घर पर जाँच।','Visit Charge','🧊',['#DBEAFE','#93C5FD']),
-  mk('sv8','dsp','service_center','Fan & Water Cooler Repair','Service Center','सर्विस सेंटर','Fan & Cooler Repair','पंखा व कूलर रिपेयर',99,null,0,false,'Ceiling fan capacitor, bearing, coil winding and cooler pump service.','पंखे का कंडेंसर, बेयरिंग, वाइंडिंग और कूलर पंप सर्विस।','Service Charge','🌀',['#DCFCE7','#4ADE80']),
-
-  mk('hs1','dsp','home_services','Electrician Visit','Home Service','होम सर्विस','Electrician Home Visit','इलेक्ट्रीशियन होम विज़िट',149,null,0,true,'Switchboard, MCB, wiring fault, light & ceiling fan installation.','स्विचबोर्ड, MCB, वायरिंग फॉल्ट, लाइट व पंखा फिटिंग।','Visit Charge','⚡',['#FEF9C3','#FACC15']),
-  mk('hs2','dsp','home_services','Plumber Visit','Home Service','होम सर्विस','Plumber Home Visit','प्लंबर होम विज़िट',149,null,0,true,'Tap leakage, flush tank, pipe joint and bathroom fitting repair.','नल लीकेज, फ्लश टैंक, पाइप जोड़ व बाथरूम फिटिंग।','Visit Charge','🚰',['#DBEAFE','#60A5FA']),
-  mk('hs3','dsp','home_services','Carpenter Visit','Home Service','होम सर्विस','Carpenter Home Visit','कारपेंटर होम विज़िट',199,null,0,false,'Door lock, hinges, bed/cupboard repair and hardware fitting.','दरवाज़ा लॉक, कब्ज़ा, फर्नीचर रिपेयर और फिटिंग।','Visit Charge','🪚',['#FFEDD5','#D97706']),
-  mk('hs4','dsp','home_services','Cleaner Visit','Home Service','होम सर्विस','Home / Tank Cleaner Visit','क्लीनर / टंकी सफ़ाई',249,null,0,false,'Bathroom, room or rooftop water tank cleaning visit estimate.','बाथरूम, कमरा या पानी की टंकी सफ़ाई विज़िट।','Visit / Estimate','🧹',['#DCFCE7','#22C55E']),
-  mk('hs5','dsp','home_services','POP & False Ceiling','Home Service','होम सर्विस','POP & False Ceiling Visit','POP व फाल्स सीलिंग',199,null,0,false,'Room measurement, design consultation and ceiling cost estimate.','कमरे की नाप, डिज़ाइन और फाल्स सीलिंग का एस्टीमेट।','Estimate Visit','🏗️',['#F3F4F6','#9CA3AF']),
-
-  // Medicine & Lab (Quick Action Strip)
-  mk('md1','dsp','medicine_lab','','Medicine & Lab','दवाइयाँ व लैब','First Aid Basic Kit','फर्स्ट एड बेसिक किट',199,null,0,false,'Bandages, antiseptic solution, cotton, gauze and medical tape.','पट्टी, एंटीसेप्टिक, रुई और मेडिकल टेप वाला ज़रूरी किट।','1 Kit','🩹',['#ECFDF5','#6EE7B7']),
-  mk('md2','dsp','medicine_lab','','Medicine & Lab','दवाइयाँ व लैब','Home Blood Test Pickup','घर से ब्लड टेस्ट पिकअप',99,null,0,true,'Sample collection visit from home (lab test charges separate).','घर से सैंपल कलेक्शन विज़िट (टेस्ट चार्ज अलग)।','Collection Visit','🧪',['#DBEAFE','#60A5FA'])
-];
-
-/* =========================================================
-   MERGED DATA ACCESSORS (built-in + Firebase admin overrides)
-   ========================================================= */
-function getCategoriesMap() {
-  const out = {};
-  Object.keys(CATEGORY_META).forEach(k => {
-    const ov = categoryOverrides[k] || {};
-    if (ov.hidden) return;
-    out[k] = Object.assign({ id: k }, CATEGORY_META[k], ov);
-  });
-  Object.keys(customCategories || {}).forEach(k => {
-    const c = customCategories[k];
-    if (!c || c.hidden) return;
-    out[k] = {
-      id: k,
-      group: c.group || 'household',
-      nameEn: c.nameEn || k,
-      nameHi: c.nameHi || c.nameEn || k,
-      subEn: c.subEn || '',
-      subHi: c.subHi || '',
-      em: '📦', bg: ['#FEF3C7', '#FDE68A'],
-      img: c.img || '',
-      subs: Array.isArray(c.subs) ? c.subs : []
-    };
-  });
-  return out;
-}
-
-function getAllItems() {
-  const map = {};
-  ITEMS.forEach(base => {
-    const ov = itemOverrides[base.id] || {};
-    if (ov.hidden) return;
-    map[base.id] = Object.assign({}, base, ov);
-  });
-  Object.keys(customMenu || {}).forEach(k => {
-    const c = customMenu[k];
-    if (!c || c.hidden) return;
-    const id = c.id || k;
-    map[id] = {
-      id,
-      partnerId: c.partnerId || 'bittu',
-      cat: c.cat || 'food_veg',
-      sub: c.sub || '',
-      sec: c.sec || 'Menu',
-      secHi: c.secHi || c.sec || 'मेनू',
-      nameEn: c.nameEn || c.name || 'Item',
-      nameHi: c.nameHi || c.nameEn || c.name || 'आइटम',
-      price: Number(c.price) || 0,
-      veg: typeof c.veg === 'boolean' ? c.veg : (c.veg === 'none' ? null : null),
-      spicy: Number(c.spicy) || 0,
-      reordered: !!c.reordered,
-      descEn: c.descEn || '',
-      descHi: c.descHi || c.descEn || '',
-      unit: c.unit || '',
-      em: c.em || '🛍️',
-      bg: ['#FEF3C7', '#FDE68A'],
-      img: c.img || '',
-      inStock: c.inStock !== false
-    };
-  });
-  return Object.values(map);
-}
-
-function getPartner(id) {
-  return PARTNERS.find(p => p.id === id) || null;
-}
-
-/* =========================================================
-   CART & PRICING
-   ========================================================= */
-function saveCart() {
-  localStorage.setItem('grabit_cart', JSON.stringify(cart));
-  updateCartBadges();
-}
-function getCartPricing() {
-  const items = getAllItems();
-  let count = 0, subtotal = 0, foodSub = 0, hasMeatMin = false;
-  Object.keys(cart).forEach(id => {
-    const qty = Number(cart[id]) || 0;
-    if (qty <= 0) return;
-    const it = items.find(x => x.id === id);
-    if (!it) return;
-    count += qty;
-    subtotal += (Number(it.price) || 0) * qty;
-    if (['food_veg', 'sweets_snacks', 'bakery_fastfood', 'non_veg'].includes(it.cat)) {
-      foodSub += (Number(it.price) || 0) * qty;
-    }
-    if (it.minKg) hasMeatMin = true;
-  });
-  const baseFee = AREA_FEES[selectedArea] || 29;
-  const firstOrd = document.getElementById('chkFirstOrder') ? document.getElementById('chkFirstOrder').checked : (localStorage.getItem('grabit_first_done') !== '1');
-  let deliveryFee = count === 0 ? 0 : baseFee;
-  let freeReason = '';
-  if (count > 0 && firstOrd) { deliveryFee = 0; freeReason = t('firstOrdApplied'); }
-  else if (count > 0 && foodSub >= 200) { deliveryFee = 0; freeReason = t('foodFreeApplied'); }
-  return { count, subtotal, foodSub, deliveryFee, freeReason, total: subtotal + deliveryFee, hasMeatMin };
-}
-function updateCartBadges() {
-  const p = getCartPricing();
-  const badge = document.getElementById('cartBadge');
-  badge.textContent = p.count;
-  badge.classList.toggle('hidden', p.count === 0);
-
-  const sBadge = document.getElementById('savedBadge');
-  sBadge.textContent = savedIds.length;
-  sBadge.classList.toggle('hidden', savedIds.length === 0);
-
-  const bar = document.getElementById('floatingCartBar');
-  bar.classList.toggle('hidden', p.count === 0);
-  document.getElementById('floatCartItems').textContent = p.count + ' ' + t('items');
-  document.getElementById('floatCartTotal').textContent = '₹' + p.subtotal + (p.freeReason ? ' • ' + p.freeReason : '');
-  document.getElementById('floatCartAction').textContent = t('viewCart');
-
-  const mf = document.getElementById('menuCartFooter');
-  if (mf) {
-    mf.classList.toggle('hidden', p.count === 0);
-    document.getElementById('menuCartSummary').textContent = p.count + ' ' + t('items') + ' • ₹' + p.subtotal;
-    document.getElementById('menuCartGo').textContent = t('viewCart');
-  }
-}
-function setQty(id, delta) {
-  const next = Math.max(0, (Number(cart[id]) || 0) + delta);
-  if (next === 0) delete cart[id];
-  else cart[id] = next;
-  saveCart();
-  refreshOpenLists();
-}
-function refreshOpenLists() {
-  if (!document.getElementById('categoryModal').classList.contains('hidden')) renderCategoryBody();
-  if (!document.getElementById('menuModal').classList.contains('hidden')) renderMenuBody();
-  if (!document.getElementById('cartModal').classList.contains('hidden')) renderCartModal();
-  if (!document.getElementById('savedModal').classList.contains('hidden')) renderSavedModal();
-  if (!document.getElementById('searchModal').classList.contains('hidden')) renderSearchResults();
-}
-function toggleSave(id) {
-  const i = savedIds.indexOf(id);
-  if (i >= 0) { savedIds.splice(i, 
+      { id: 'Mixer Grinder
