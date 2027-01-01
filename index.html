@@ -2,645 +2,1965 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#F8CB46" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Grabit" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Grabit — Fast Local Delivery</title>
-  <link rel="icon" type="image/svg+xml" href="./grabit-logo.svg" />
-  <link rel="apple-touch-icon" href="./grabit-logo.svg" />
-  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#F8CB46" />
+  <link rel="manifest" href="manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            grabYellow: '#F8CB46',
+            grabGreen: '#0C831F',
+            grabGreenDark: '#096B19',
+            grabBlack: '#111111'
+          },
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans Devanagari"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --brand-yellow: #F8CB46;
-      --brand-green: #0E801E;
-      --z-red: #E23744;
-    }
-    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-    body {
-      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
-      background: #F4F5F7;
-      color: #171717;
-      margin: 0;
-      padding-bottom: 92px;
-    }
+    body { font-family: 'Inter', 'Noto Sans Devanagari', sans-serif; background-color: #F4F6F9; color: #111111; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .clamp-2, .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .slide-up { animation: slideUp 0.25s ease-out; }
+    .hd-photo {
+      image-rendering: -webkit-optimize-contrast;
+      filter: contrast(1.04) saturate(1.08);
     }
-    .z-divider { border-bottom: 1.5px dashed #E5E7EB; }
-    .sheet-up { animation: sheetUp .22s cubic-bezier(.22,1,.36,1); }
-    @keyframes sheetUp {
-      from { transform: translateY(36px); opacity: .7; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .carousel-track { display: flex; transition: transform .38s ease; }
-    .tap:active { transform: scale(.97); }
   </style>
 </head>
-<body>
-  <!-- Sticky Header -->
-  <header class="sticky top-0 z-30 shadow-sm" style="background:#F8CB46;">
-    <div class="max-w-lg mx-auto px-3.5 pt-2.5 pb-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-white shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
-            <svg viewBox="0 0 512 512" class="w-9 h-9" role="img" aria-label="Grabit">
-              <path fill="#0E801E" d="M 424 74 C 396 124, 368 160, 320 160 L 256 160 A 74 96 0 0 0 198 316 L 142 383 A 158 182 0 0 1 256 74 Z"/>
-              <path fill="#0E801E" d="M 411 220 L 314 220 C 272 220, 248 248, 228 294 L 324 294 A 74 96 0 0 1 228 345 L 173 411 A 158 182 0 0 0 411 220 Z"/>
-            </svg>
+<body class="antialiased pb-36 max-w-lg mx-auto bg-white min-h-screen shadow-xl relative">
+
+  <!-- ==================== 1. HEADER (YELLOW BRAND BAR) ==================== -->
+  <header class="sticky top-0 z-30 bg-grabYellow px-3.5 pt-3 pb-2.5 shadow-sm">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-grabGreen text-white flex items-center justify-center font-black text-xl shadow-sm">G</div>
+        <div class="leading-none">
+          <div class="font-black text-2xl tracking-tight text-grabBlack">Grab<span class="text-grabGreen">it</span></div>
+          <div id="taglineText" class="text-[9px] font-extrabold tracking-wider text-grabBlack/80 mt-0.5">FAST LOCAL DELIVERY</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-black/10 rounded-full p-0.5">
+          <button type="button" id="langEnBtn" onclick="setLang('en')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-grabBlack text-white transition">EN</button>
+          <button type="button" id="langHiBtn" onclick="setLang('hi')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold text-grabBlack transition">हिंदी</button>
+        </div>
+        <a href="tel:8085303040" aria-label="Call Grabit" class="w-9 h-9 rounded-full bg-grabGreen text-white flex items-center justify-center shadow-sm active:scale-95">
+          <i class="fa-solid fa-phone text-sm"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- GPS + Helpline Number -->
+    <div class="mt-2.5 flex items-center justify-between gap-2">
+      <button type="button" onclick="fetchGPSLocation()" class="flex items-center gap-1.5 text-left min-w-0 flex-1">
+        <i class="fa-solid fa-crosshairs text-grabGreen text-xs shrink-0"></i>
+        <span id="gpsText" class="text-[11px] font-bold text-grabBlack truncate">Tap to fetch GPS location</span>
+      </button>
+      <a href="tel:8085303040" class="inline-flex items-center gap-1.5 bg-white/95 rounded-full px-3 py-1 text-[11px] font-extrabold text-grabBlack border border-black/10 shadow-sm shrink-0">
+        <i class="fa-solid fa-phone text-grabGreen text-[10px]"></i> 8085303040
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Timing + Search Box Strip (Compact) -->
+    <div class="px-3.5 pt-2.5 pb-2 sticky top-[104px] z-20 bg-white">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 bg-green-100 text-grabGreen text-[10px] font-extrabold px-2.5 py-2 rounded-xl shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-grabGreen"></span> 9 AM - 10 PM
+        </span>
+        <div class="relative flex items-center bg-gray-100 rounded-xl border border-gray-200 px-2.5 py-1.5 shadow-inner flex-1 min-w-0">
+          <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs mr-2 shrink-0"></i>
+          <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder='Search "Paneer", "Samosa", "Pizza"...' class="w-full bg-transparent text-[11px] font-semibold text-grabBlack outline-none" />
+          <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden text-gray-400 hover:text-grabBlack ml-1.5">
+            <i class="fa-solid fa-circle-xmark text-xs"></i>
+          </button>
+        </div>
+      </div>
+      <div id="dishSearchResults" class="hidden mt-2 bg-white border border-gray-200 rounded-2xl p-2.5 shadow-lg max-h-72 overflow-y-auto"></div>
+    </div>
+
+    <!-- ==================== 3. 5-SLIDE HD HERO CAROUSEL ==================== -->
+    <section class="px-3.5 pt-1">
+      <div id="heroCarousel" class="relative overflow-hidden rounded-2xl shadow-md">
+        <div id="heroSlidesTrack" class="flex transition-transform duration-500 ease-out">
+          <div class="w-full shrink-0 relative h-40 bg-grabGreen">
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=85" alt="Grocery" class="w-full h-full object-cover opacity-70 hd-photo" />
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent p-4 flex flex-col justify-center">
+              <span data-slide-i18n="s1Badge" class="w-fit bg-grabYellow text-grabBlack text-[9px] font-black uppercase px-2 py-0.5 rounded-full">Daily Needs</span>
+              <h3 data-slide-i18n="s1Title" class="text-white font-black text-base mt-1">Fresh Grocery &amp; Vegetables</h3>
+              <p data-slide-i18n="s1Sub" class="text-gray-200 text-[11px] font-medium">Ration, fresh sabzi &amp; essentials delivered home</p>
+            </div>
           </div>
-          <div class="leading-tight min-w-0">
-            <div class="text-[20px] font-extrabold tracking-tight text-neutral-900">Grabit</div>
-            <div id="brandSubtitle" class="text-[10px] font-bold uppercase tracking-wider text-neutral-900/75 truncate">Fast Local Delivery</div>
+          <div onclick="openRideModal()" class="w-full shrink-0 relative h-40 bg-grabBlack cursor-pointer">
+            <img src="59b8c633.png" alt="Book Ride" class="w-full h-full object-cover opacity-75 hd-photo" onerror="this.src='https://placehold.co/1200x480/F8CB46/111111?text=Book+Ride'" />
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent p-4 flex flex-col justify-center">
+              <span data-slide-i18n="s2Badge" class="w-fit bg-grabYellow text-grabBlack text-[9px] font-black uppercase px-2 py-0.5 rounded-full">Book Ride</span>
+              <h3 data-slide-i18n="s2Title" class="text-white font-black text-base mt-1">Bike, Auto, E-Rickshaw &amp; Car</h3>
+              <p data-slide-i18n="s2Sub" class="text-gray-200 text-[11px] font-medium">Tap to book local rides &amp; outstation car</p>
+            </div>
+          </div>
+          <div class="w-full shrink-0 relative h-40 bg-orange-900">
+            <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=85" alt="Food" class="w-full h-full object-cover opacity-75 hd-photo" />
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent p-4 flex flex-col justify-center">
+              <span data-slide-i18n="s3Badge" class="w-fit bg-grabYellow text-grabBlack text-[9px] font-black uppercase px-2 py-0.5 rounded-full">Hot Meals</span>
+              <h3 data-slide-i18n="s3Title" class="text-white font-black text-base mt-1">Food &amp; Biryani</h3>
+              <p data-slide-i18n="s3Sub" class="text-gray-200 text-[11px] font-medium">Bittu ki Kutiya, Sanju Ki Haveli &amp; more</p>
+            </div>
+          </div>
+          <div class="w-full shrink-0 relative h-40 bg-teal-900">
+            <img src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1200&q=85" alt="Medicines" class="w-full h-full object-cover opacity-75 hd-photo" />
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent p-4 flex flex-col justify-center">
+              <span data-slide-i18n="s4Badge" class="w-fit bg-grabGreen text-white text-[9px] font-black uppercase px-2 py-0.5 rounded-full">Healthcare</span>
+              <h3 data-slide-i18n="s4Title" class="text-white font-black text-base mt-1">Medicines &amp; Blood Test Lab</h3>
+              <p data-slide-i18n="s4Sub" class="text-gray-200 text-[11px] font-medium">Doorstep medicine delivery &amp; home lab tests</p>
+            </div>
+          </div>
+          <div class="w-full shrink-0 relative h-40 bg-slate-800">
+            <img src="https://images.unsplash.com/photo-1758101755915-462eddc23f57?auto=format&fit=crop&w=1200&q=85" alt="Home Services" class="w-full h-full object-cover opacity-70 hd-photo" />
+            <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent p-4 flex flex-col justify-center">
+              <span data-slide-i18n="s5Badge" class="w-fit bg-grabYellow text-grabBlack text-[9px] font-black uppercase px-2 py-0.5 rounded-full">Doorstep Help</span>
+              <h3 data-slide-i18n="s5Title" class="text-white font-black text-base mt-1">Home Services</h3>
+              <p data-slide-i18n="s5Sub" class="text-gray-200 text-[11px] font-medium">Electrician, Plumber &amp; AC/Cooler Repair</p>
+            </div>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <div class="inline-flex bg-neutral-900 rounded-full p-0.5 text-[11px] font-bold">
-            <button id="langEnBtn" onclick="setLang('en')" class="px-2.5 py-1 rounded-full bg-white text-neutral-900">EN</button>
-            <button id="langHiBtn" onclick="setLang('hi')" class="px-2.5 py-1 rounded-full text-white">हिंदी</button>
-          </div>
-          <a id="headerCallLink" href="tel:8085303040" class="w-9 h-9 rounded-full bg-[#0E801E] text-white flex items-center justify-center shadow-sm tap" aria-label="Call Support">
-            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+          <button type="button" onclick="goToSlide(0)" class="hero-dot h-1.5 w-5 rounded-full bg-grabYellow transition-all"></button>
+          <button type="button" onclick="goToSlide(1)" class="hero-dot h-1.5 w-1.5 rounded-full bg-white/60 transition-all"></button>
+          <button type="button" onclick="goToSlide(2)" class="hero-dot h-1.5 w-1.5 rounded-full bg-white/60 transition-all"></button>
+          <button type="button" onclick="goToSlide(3)" class="hero-dot h-1.5 w-1.5 rounded-full bg-white/60 transition-all"></button>
+          <button type="button" onclick="goToSlide(4)" class="hero-dot h-1.5 w-1.5 rounded-full bg-white/60 transition-all"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. BLINKIT-STYLE 4-COLUMN CATEGORIZED SERVICES (HD PHOTOS) ==================== -->
+    <section id="servicesSection" class="px-3.5 pt-5 space-y-5">
+      <!-- 1. Food & Restaurants -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-[15px] font-black text-grabBlack tracking-tight" id="catHeadFood">Food &amp; Restaurants</h2>
+          <span class="text-[10px] font-extrabold text-grabGreen bg-green-50 px-2.5 py-0.5 rounded-full">8 Categories</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="openCategoryModal('biryani_thali')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#EEF6FF] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=500&q=85" alt="Biryani & Thali" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/EEF6FF/111111?text=Biryani'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Biryani &amp; Thali</span>
+          </button>
+          <button type="button" onclick="openCategoryModal('chinese')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#FFF4E6] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=500&q=85" alt="Chinese & Noodles" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/FFF4E6/111111?text=Chinese'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Chinese &amp; Noodles</span>
+          </button>
+          <button type="button" onclick="openCategoryModal('paneer_sabji')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#EFFAF1] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=500&q=85" alt="Paneer & Sabji" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/EFFAF1/111111?text=Paneer'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Paneer &amp; Sabji</span>
+          </button>
+          <button type="button" onclick="openCategoryModal('egg_chicken')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#FFF0F0] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-red-200/70">
+              <img src="https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=500&q=85" alt="Egg & Chicken" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/FFF0F0/111111?text=Non-Veg'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Egg &amp; Chicken</span>
+          </button>
+          <button type="button" onclick="openCategoryModal('pizza_fastfood')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#FFF8E1] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.pexels.com/photos/315755/pexels-photo-315755.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Pizza & Fast Food" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=500&q=85'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Pizza &amp; Fast Food</span>
+          </button>
+          <button type="button" onclick="openCategoryModal('cake_pastry')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#FDEFF4] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=500&q=85" alt="Cake & Pastry" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/FDEFF4/111111?text=Cakes'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Cake &amp; Pastry</span>
+          </button>
+          <button type="button" onclick="openCategoryModal('nashta_bakery')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#F3F0FF] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=500&q=85" alt="Nashta & Bakery" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/F3F0FF/111111?text=Nashta'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Nashta &amp; Bakery</span>
+          </button>
+          <button type="button" onclick="openCategoryModal('sweets_icecream')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#E8F8F5] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1551028150-64b9f398f678?auto=format&fit=crop&w=500&q=85" alt="Sweets & Ice Cream" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://images.unsplash.com/photo-1599785209707-a456fc1337bb?auto=format&fit=crop&w=500&q=85'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Sweets &amp; Ice Cream</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Grocery & Kitchen -->
+      <div>
+        <h2 class="text-[15px] font-black text-grabBlack tracking-tight mb-2.5" id="catHeadGrocery">Grocery &amp; Kitchen</h2>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="openCategoryModal('veg_fruits')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#EAF6F6] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=500&q=85" alt="Vegetables & Fruits" class="w-full h-full object-cover rounded-xl hd-photo" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Vegetables &amp; Fruits</span>
+          </button>
+          <button type="button" onclick="openCategoryModal('grocery')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#FFF6E5] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=500&q=85" alt="Kirana / Grocery" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/FFF6E5/111111?text=Kirana'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Kirana / Grocery</span>
+          </button>
+          <button type="button" onclick="openCategoryModal('meat_fish')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="relative w-full aspect-square rounded-2xl bg-[#FEECEC] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-red-200">
+              <img src="https://images.unsplash.com/photo-1627662234702-d9a86170325e?auto=format&fit=crop&w=500&q=85" alt="Chicken, Meat & Fish" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=500&q=85'" />
+              <span class="absolute top-1.5 right-1.5 bg-white/95 rounded-[4px] p-[2px] shadow-sm" title="Non-Veg">
+                <span class="w-2.5 h-2.5 rounded-[2px] border-[1.5px] border-red-600 flex items-center justify-center">
+                  <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                </span>
+              </span>
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Chicken, Meat &amp; Fish</span>
+          </button>
+          <a href="tel:8085303040" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#E8F8F0] p-1.5 flex flex-col items-center justify-center overflow-hidden shadow-sm border border-grabGreen/30">
+              <i class="fa-solid fa-phone-volume text-grabGreen text-2xl"></i>
+              <span class="text-[8px] font-black text-grabGreen mt-1">CALL NOW</span>
+            </div>
+            <span class="text-[10.5px] font-extrabold text-grabGreen leading-tight mt-1.5">Call for Order</span>
           </a>
         </div>
       </div>
 
-      <div class="mt-2.5 flex items-center gap-2">
-        <div class="flex-1 min-w-0 flex items-center gap-1.5 bg-white/85 rounded-xl px-2.5 py-1.5">
-          <span class="text-sm shrink-0">📍</span>
-          <select id="areaSelect" onchange="onAreaChange()" class="bg-transparent text-xs font-bold text-neutral-900 focus:outline-none w-full truncate">
-            <option value="Deolond (Bansagar)">Deolond (Bansagar) • ₹19</option>
-            <option value="Chachai">Chachai • ₹29</option>
-            <option value="Bakeli">Bakeli • ₹29</option>
-            <option value="Kaithaha">Kaithaha • ₹29</option>
-          </select>
-        </div>
-        <button id="gpsBtn" onclick="fetchGPSLocation('header')" class="shrink-0 bg-neutral-900 text-white text-[11px] font-bold px-3 py-2 rounded-xl flex items-center gap-1 tap">
-          <span>◎</span><span id="gpsBtnLabel">GPS</span>
-        </button>
-      </div>
-
-      <button onclick="openSearchModal()" class="mt-2.5 w-full bg-white rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 shadow-sm text-left tap">
-        <svg viewBox="0 0 24 24" class="w-4 h-4 text-neutral-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-        <span id="searchPlaceholder" class="text-xs font-medium text-neutral-500 truncate">Search paneer, samosa, aloo, TV repair...</span>
-      </button>
-    </div>
-  </header>
-
-  <main class="max-w-lg mx-auto px-3.5 pt-3 space-y-5">
-    <!-- Hero Carousel -->
-    <section id="heroSection" class="relative overflow-hidden rounded-2xl shadow-sm min-h-[118px] bg-neutral-900">
-      <div id="heroTrack" class="carousel-track"></div>
-      <div id="heroDots" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5"></div>
-    </section>
-
-    <!-- Quick Action Pills -->
-    <section class="grid grid-cols-4 gap-2">
-      <button onclick="openRideModal()" class="bg-white rounded-xl py-2.5 px-1 text-center shadow-sm border border-neutral-100 tap">
-        <div class="text-lg">🛵</div>
-        <div id="qaRide" class="text-[10.5px] font-bold text-neutral-800 mt-0.5 leading-tight">Book Ride</div>
-      </button>
-      <button onclick="openParchiModal()" class="bg-white rounded-xl py-2.5 px-1 text-center shadow-sm border border-neutral-100 tap">
-        <div class="text-lg">📝</div>
-        <div id="qaParchi" class="text-[10.5px] font-bold text-neutral-800 mt-0.5 leading-tight">Parchi List</div>
-      </button>
-      <button onclick="openCategoryModal('medicine_lab')" class="bg-white rounded-xl py-2.5 px-1 text-center shadow-sm border border-neutral-100 tap">
-        <div class="text-lg">💊</div>
-        <div id="qaMed" class="text-[10.5px] font-bold text-neutral-800 mt-0.5 leading-tight">Med &amp; Lab</div>
-      </button>
-      <button onclick="openCategoryModal('service_center')" class="bg-white rounded-xl py-2.5 px-1 text-center shadow-sm border border-neutral-100 tap">
-        <div class="text-lg">🔧</div>
-        <div id="qaRepair" class="text-[10.5px] font-bold text-neutral-800 mt-0.5 leading-tight">Repair</div>
-      </button>
-    </section>
-
-    <!-- Food & Restaurants -->
-    <section id="secFood">
-      <h2 id="catHeadFood" class="text-[16px] font-extrabold text-neutral-900 mb-2.5">Food &amp; Restaurants</h2>
-      <div id="gridFood" class="grid grid-cols-4 gap-2.5"></div>
-    </section>
-
-    <!-- Grocery & Kitchen -->
-    <section id="secGrocery">
-      <h2 id="catHeadGrocery" class="text-[16px] font-extrabold text-neutral-900 mb-2.5">Grocery &amp; Kitchen</h2>
-      <div id="gridGrocery" class="grid grid-cols-4 gap-2.5"></div>
-      <div class="mt-3 rounded-2xl bg-gradient-to-r from-[#0E801E] to-[#16A34A] text-white p-3.5 flex items-center justify-between gap-3 shadow-sm">
+      <!-- Direct Kirana Parchi / List & Call Banner -->
+      <div class="bg-gradient-to-r from-green-50 to-amber-50 border border-grabGreen/25 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm">
         <div class="min-w-0">
-          <div id="parchiBannerTitle" class="text-xs font-extrabold">Need Kirana Fast? Send Parchi!</div>
-          <div id="parchiBannerSub" class="text-[11px] text-white/90 mt-0.5">Type list or call directly • 9 AM – 10 PM</div>
+          <div class="text-xs font-black text-grabBlack">Kirana Parchi / List Bhejein</div>
+          <div class="text-[10px] font-semibold text-gray-600 mt-0.5">Photo upload karein ya list likhkar seedha order karein</div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openParchiModal()" class="bg-white text-[#0E801E] text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg tap" id="parchiBannerBtn">List</button>
-          <a href="tel:8085303040" class="bg-[#F8CB46] text-neutral-900 text-[11px] font-extrabold px-2.5 py-1.5 rounded-lg tap" id="parchiCallBtn">Call</a>
+          <button type="button" onclick="openCategoryModal('grocery')" class="bg-grabGreen text-white text-[10px] font-black px-2.5 py-2 rounded-xl shadow-sm active:scale-95">
+            <i class="fa-solid fa-camera mr-1"></i> Parchi
+          </button>
+          <a href="tel:8085303040" class="bg-grabBlack text-grabYellow text-[10px] font-black px-2.5 py-2 rounded-xl shadow-sm active:scale-95 flex items-center">
+            <i class="fa-solid fa-phone mr-1"></i> Call
+          </a>
+        </div>
+      </div>
+
+      <!-- 5. Household Essentials -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-[15px] font-black text-grabBlack tracking-tight" id="catHeadHousehold">Household Essentials</h2>
+          <span class="text-[10px] font-extrabold text-grabGreen bg-green-50 px-2.5 py-0.5 rounded-full">5 Categories</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          <!-- 1) Electronics -->
+          <button type="button" onclick="openCategoryModal('electronics')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#EEF4FF] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=500&q=85" alt="Electronics" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/EEF4FF/111111?text=Electronics'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Electronics</span>
+          </button>
+          <!-- 2) Gifts & Toys -->
+          <button type="button" onclick="openCategoryModal('gifts_toys')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#FFF0F6] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=500&q=85" alt="Gifts & Toys" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/FFF0F6/111111?text=Gifts+%26+Toys'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Gifts &amp; Toys</span>
+          </button>
+          <!-- 3) Home Decor -->
+          <button type="button" onclick="openCategoryModal('home_decor')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#EFFAF1] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=500&q=85" alt="Home Decor" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/EFFAF1/111111?text=Home+Decor'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Home Decor</span>
+          </button>
+          <!-- 4) Service Center -->
+          <button type="button" onclick="openCategoryModal('service_center')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#FFF6E5] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=500&q=85" alt="Service Center" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/FFF6E5/111111?text=Repair'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Service Center</span>
+          </button>
+          <!-- 5) Home Service -->
+          <button type="button" onclick="openCategoryModal('home_services')" class="flex flex-col items-center text-center active:scale-95 transition">
+            <div class="w-full aspect-square rounded-2xl bg-[#F3F0FF] p-1 flex items-center justify-center overflow-hidden shadow-sm border border-black/5">
+              <img src="https://images.unsplash.com/photo-1534224039826-c7a0eda0e6b3?auto=format&fit=crop&w=500&q=85" alt="Home Service" class="w-full h-full object-cover rounded-xl hd-photo" onerror="this.src='https://placehold.co/400x400/F3F0FF/111111?text=Home+Service'" />
+            </div>
+            <span class="text-[10.5px] font-bold text-grabBlack leading-tight mt-1.5">Home Service</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- Household Essentials -->
-    <section id="secHousehold">
-      <h2 id="catHeadHousehold" class="text-[16px] font-extrabold text-neutral-900 mb-2.5">Household Essentials</h2>
-      <div id="gridHousehold" class="grid grid-cols-3 gap-2.5"></div>
-    </section>
-
-    <!-- Partners Section -->
-    <section id="secPartners" class="pt-1">
-      <div class="flex items-center justify-between gap-2 mb-2.5">
-        <h2 id="partnersHeading" class="text-[16px] font-extrabold text-neutral-900">Popular Partners</h2>
-        <span id="partnersCount" class="text-[11px] font-bold text-neutral-500">12 Open</span>
+    <!-- Watermark Banner (Blinkit-style footer) -->
+    <section class="px-4 pt-8 pb-6 text-left">
+      <div class="text-[28px] leading-[1.08] font-black text-gray-300 tracking-tight">
+        Bansagar's last<br>minute app <span class="text-red-500">❤</span>
       </div>
-      <div id="partnerFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2.5"></div>
-      <div id="partnersList" class="space-y-3.5"></div>
+      <div class="text-[11px] font-bold text-gray-400 mt-1.5">Grabit • Fast Local Delivery</div>
     </section>
 
-    <!-- Footer -->
-    <footer class="rounded-2xl bg-white p-4 text-center border border-neutral-100 space-y-1.5">
-      <div class="text-sm font-extrabold text-neutral-900">Grabit • Bansagar</div>
-      <div id="footerAreas" class="text-[11px] text-neutral-600">Deolond (₹19) • Chachai, Bakeli, Kaithaha (₹29)</div>
-      <div id="footerOffer" class="text-[11px] font-bold text-[#0E801E]">1st Order FREE Delivery • ₹200+ Food FREE Delivery</div>
-      <div id="footerHours" class="text-[11px] text-neutral-500">Open Daily: 9:00 AM – 10:00 PM</div>
-    </footer>
+    <!-- ==================== 5. LOCAL PARTNERS SECTION ==================== -->
+    <section id="partnersSection" class="px-3.5 pt-2">
+      <div class="flex items-center justify-between mb-2.5">
+        <h2 class="text-sm font-black text-grabBlack tracking-tight" id="partnersTitle">Partner Shops &amp; Restaurants</h2>
+        <span id="partnerCount" class="text-[10px] font-bold text-gray-500">12 Partners</span>
+      </div>
+      <div id="partnersGrid" class="space-y-4"></div>
+    </section>
+
   </main>
 
-  <!-- Floating Cart Strip -->
-  <div id="floatingCartBar" class="hidden fixed left-0 right-0 bottom-[66px] z-30 px-3.5 pointer-events-none">
-    <div class="max-w-lg mx-auto pointer-events-auto">
-      <button onclick="openCartModal()" class="w-full bg-[#E23744] text-white rounded-2xl px-4 py-3 shadow-lg flex items-center justify-between tap">
-        <div class="text-left leading-tight">
-          <div id="floatCartItems" class="text-xs font-extrabold">0 items</div>
-          <div id="floatCartTotal" class="text-[11px] text-white/90">₹0</div>
+  <!-- ==================== 6. FLOATING GREEN VIEW CART BAR ==================== -->
+  <div id="floatingCartBar" class="fixed bottom-[82px] left-0 right-0 z-30 px-3.5 max-w-lg mx-auto">
+    <button type="button" onclick="openCartDrawer()" class="w-full bg-grabGreen hover:bg-grabGreenDark text-white rounded-2xl px-4 py-2.5 shadow-lg flex items-center justify-between active:scale-[0.98] transition">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 rounded-xl px-2.5 py-1 text-center leading-tight">
+          <span id="cartBarCount" class="text-xs font-black">0 items</span>
         </div>
-        <div id="floatCartAction" class="text-xs font-extrabold">View Cart →</div>
-      </button>
-    </div>
+        <div class="h-4 w-px bg-white/30"></div>
+        <div class="text-left leading-tight">
+          <div id="cartBarTotal" class="text-sm font-black">₹0</div>
+          <div class="text-[9px] font-semibold text-green-100" id="freeDelNoteBar">Free Delivery on 1st Order</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 font-extrabold text-xs">
+        <span id="viewCartLabel">View Cart</span>
+        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+      </div>
+    </button>
   </div>
 
-  <!-- Bottom Pill Nav -->
-  <nav class="fixed bottom-0 left-0 right-0 z-30 px-3 pb-2 pointer-events-none">
-    <div class="max-w-lg mx-auto pointer-events-auto bg-neutral-900 text-white rounded-2xl shadow-xl px-2 py-2 grid grid-cols-5 items-center text-[10px] font-bold">
-      <button onclick="scrollToSection('heroSection')" class="flex flex-col items-center gap-0.5 py-0.5 tap">
-        <span class="text-sm">🏠</span><span id="navHome">Home</span>
-      </button>
-      <button onclick="scrollToSection('secHousehold')" class="flex flex-col items-center gap-0.5 py-0.5 tap">
-        <span class="text-sm">🛠️</span><span id="navServices">Services</span>
-      </button>
-      <button onclick="openRideModal()" class="flex flex-col items-center gap-0.5 -mt-4 bg-[#F8CB46] text-neutral-900 rounded-xl shadow-md mx-0.5 py-1.5 tap">
-        <span class="text-sm">🛵</span><span id="navRide">Ride ↗</span>
-      </button>
-      <button onclick="openSavedModal()" class="relative flex flex-col items-center gap-0.5 py-0.5 tap">
-        <span class="text-sm">🔖</span><span id="navSaved">Saved</span>
-        <span id="savedBadge" class="hidden absolute -top-0.5 right-2 bg-[#F8CB46] text-neutral-900 text-[9px] font-extrabold rounded-full px-1">0</span>
-      </button>
-      <button onclick="openCartModal()" class="relative flex flex-col items-center gap-0.5 py-0.5 tap">
-        <span class="text-sm">🛒</span><span id="navCart">Cart</span>
-        <span id="cartBadge" class="hidden absolute -top-0.5 right-2 bg-[#E23744] text-white text-[9px] font-extrabold rounded-full px-1">0</span>
+  <!-- ==================== 7. BLINKIT-STYLE FLOATING BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="fixed bottom-3 left-0 right-0 z-40 px-3.5 max-w-lg mx-auto pointer-events-none">
+    <div class="flex items-center gap-2.5 pointer-events-auto">
+      <div class="flex-1 bg-white/95 backdrop-blur-md rounded-full shadow-[0_6px_24px_rgba(0,0,0,0.14)] border border-gray-200/80 px-2 py-1.5 flex items-center justify-around">
+        <button type="button" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 text-gray-700 px-3 py-1 rounded-full">
+          <i class="fa-solid fa-house text-[15px]"></i>
+          <span class="text-[9.5px] font-bold" id="navHome">Home</span>
+        </button>
+        <button type="button" onclick="scrollToSection('partnersSection')" class="flex flex-col items-center gap-0.5 text-gray-700 px-3 py-1 rounded-full">
+          <i class="fa-solid fa-bag-shopping text-[15px]"></i>
+          <span class="text-[9.5px] font-bold" id="navPartners">Partners</span>
+        </button>
+        <button type="button" onclick="scrollToSection('servicesSection')" class="flex flex-col items-center gap-0.5 bg-gray-100 text-grabBlack px-3.5 py-1 rounded-full">
+          <i class="fa-solid fa-table-cells-large text-[15px]"></i>
+          <span class="text-[9.5px] font-extrabold" id="navServices">Categories</span>
+        </button>
+        <button type="button" onclick="openCartDrawer()" class="flex flex-col items-center gap-0.5 text-gray-700 px-3 py-1 rounded-full">
+          <i class="fa-solid fa-cart-shopping text-[15px]"></i>
+          <span class="text-[9.5px] font-bold" id="navCart">Cart</span>
+        </button>
+      </div>
+      <button type="button" onclick="openRideModal()" class="w-14 h-14 rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] text-white shadow-[0_6px_20px_rgba(109,40,217,0.45)] flex flex-col items-center justify-center leading-none shrink-0 active:scale-95 transition border-2 border-white">
+        <span class="text-[11px] font-black tracking-tight">ride ↗</span>
+        <span class="text-[8px] font-semibold text-purple-200 mt-0.5">book</span>
       </button>
     </div>
   </nav>
 
-  <!-- Category Modal -->
-  <div id="categoryModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-end justify-center" onclick="backdropClose(event,'categoryModal')">
-    <div class="w-full max-w-lg bg-white rounded-t-3xl max-h-[90vh] flex flex-col overflow-hidden sheet-up">
-      <div class="shrink-0 px-4 py-3.5 flex items-start justify-between gap-3" style="background:#FFF3C4;">
-        <div class="min-w-0">
-          <h3 id="catModalTitle" class="text-lg font-extrabold text-neutral-900 truncate">Category</h3>
-          <p id="catModalSub" class="text-xs font-medium text-neutral-700 truncate"></p>
+  <!-- ==================== CATEGORY ITEMS BOTTOM-SHEET MODAL ==================== -->
+  <div id="categoryModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col slide-up overflow-hidden">
+      <div class="p-4 border-b border-gray-100 flex items-center justify-between bg-grabYellow/45 shrink-0">
+        <div>
+          <h3 id="categoryModalTitle" class="font-black text-base text-grabBlack"></h3>
+          <p id="categoryModalSubtitle" class="text-[11px] font-semibold text-gray-700"></p>
         </div>
-        <button onclick="closeModal('categoryModal')" class="w-8 h-8 rounded-full bg-white text-neutral-900 font-bold text-lg flex items-center justify-center shadow-sm shrink-0">×</button>
+        <button type="button" onclick="closeCategoryModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white text-grabBlack flex items-center justify-center shadow-sm shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div id="categorySubTabs" class="hidden shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-2.5 bg-white border-b border-neutral-100"></div>
-      <div id="catNoticeStrip" class="hidden shrink-0 px-4 py-2 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between gap-2 text-xs">
-        <span id="catNoticeText" class="font-semibold text-emerald-900"></span>
-        <a id="catNoticeCall" href="tel:8085303040" class="shrink-0 bg-[#0E801E] text-white font-bold px-2.5 py-1 rounded-lg">Call</a>
-      </div>
-      <div id="catModalBody" class="flex-1 min-h-0 overflow-y-auto px-4 py-2"></div>
-      <div class="shrink-0 px-4 py-2.5 bg-white border-t border-neutral-100 flex items-center justify-between gap-3">
-        <span id="catModalCount" class="text-xs font-bold text-neutral-600">0 items</span>
-        <button onclick="closeModal('categoryModal');openCartModal()" class="bg-[#0E801E] text-white text-xs font-extrabold px-4 py-2 rounded-xl tap" id="catViewCartBtn">View Cart →</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Zomato-Style Partner Menu Modal -->
-  <div id="menuModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-end justify-center" onclick="backdropClose(event,'menuModal')">
-    <div class="relative w-full max-w-lg bg-white rounded-t-3xl h-[92vh] flex flex-col overflow-hidden sheet-up">
-      <div class="shrink-0 px-3 pt-3 pb-2 flex items-center gap-2 bg-white border-b border-neutral-100">
-        <button onclick="closeModal('menuModal')" class="w-9 h-9 rounded-full border border-neutral-200 flex items-center justify-center text-neutral-900 font-bold text-lg shrink-0 tap" aria-label="Back">←</button>
-        <div class="flex-1 min-w-0 flex items-center gap-2 bg-neutral-100 rounded-full px-3 py-2">
-          <svg viewBox="0 0 24 24" class="w-4 h-4 text-[#E23744] shrink-0" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="menuSearchInput" oninput="renderMenuBody()" type="text" placeholder="Search in menu..." class="w-full bg-transparent text-xs font-semibold text-neutral-900 focus:outline-none" />
-        </div>
-      </div>
-      <div id="menuPartnerInfo" class="shrink-0 px-4 py-2.5 bg-neutral-50 border-b border-neutral-100"></div>
-      <div id="menuSectionTabs" class="shrink-0 flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-2.5 bg-white border-b border-neutral-100"></div>
-      <div id="menuModalBody" class="flex-1 min-h-0 overflow-y-auto px-4 pb-24"></div>
-      <button onclick="toggleMenuJump()" class="absolute right-4 bottom-20 z-10 bg-neutral-900 text-white rounded-full px-4 py-2.5 shadow-xl flex items-center gap-1.5 text-xs font-extrabold tap">
-        <span>🍴</span><span id="floatMenuBtnLbl">Menu</span>
-      </button>
-      <div id="menuJumpPopover" class="hidden absolute right-4 bottom-32 z-20 w-56 max-h-60 overflow-y-auto bg-neutral-900 text-white rounded-2xl p-2 shadow-2xl space-y-0.5"></div>
-      <div id="menuCartFooter" class="hidden shrink-0 px-3.5 py-2.5 bg-white border-t border-neutral-200">
-        <button onclick="closeModal('menuModal');openCartModal()" class="w-full bg-[#E23744] text-white rounded-xl px-4 py-2.5 flex items-center justify-between text-xs font-extrabold tap">
-          <span id="menuCartSummary">0 items • ₹0</span>
-          <span id="menuCartGo">View Cart →</span>
+      <div id="categorySubTabs" class="hidden shrink-0 items-center px-3.5 py-2.5 border-b border-gray-100 flex gap-2 overflow-x-auto no-scrollbar bg-white"></div>
+      <div id="categoryItemsList" class="p-3.5 overflow-y-auto space-y-2.5 flex-1 min-h-0"></div>
+      <div class="p-3 pb-4 sm:pb-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between shrink-0">
+        <span id="catModalCountText" class="text-[11px] font-bold text-gray-600">Tap + ADD to add items</span>
+        <button type="button" onclick="closeCategoryModal(); openCartDrawer();" class="bg-grabGreen text-white text-xs font-black px-4 py-2 rounded-xl shadow-sm">
+          View Cart →
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Cart & Checkout Modal -->
-  <div id="cartModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-end justify-center" onclick="backdropClose(event,'cartModal')">
-    <div class="w-full max-w-lg bg-white rounded-t-3xl max-h-[92vh] flex flex-col overflow-hidden sheet-up">
-      <div class="shrink-0 px-4 py-3.5 bg-neutral-900 text-white flex items-center justify-between">
-        <h3 id="cartModalTitle" class="text-base font-extrabold">Your Cart &amp; Checkout</h3>
-        <button onclick="closeModal('cartModal')" class="w-8 h-8 rounded-full bg-white/15 font-bold text-lg">×</button>
+  <!-- ==================== PARTNER MENU BOTTOM-SHEET MODAL ==================== -->
+  <div id="menuModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col slide-up overflow-hidden">
+      <div class="p-4 border-b border-gray-100 flex items-center justify-between bg-grabYellow/45 shrink-0">
+        <div class="min-w-0 pr-2">
+          <h3 id="menuModalTitle" class="font-black text-base text-grabBlack truncate"></h3>
+          <p id="menuModalSubtitle" class="text-[11px] font-semibold text-gray-700 truncate"></p>
+        </div>
+        <button type="button" onclick="closeMenuModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white text-grabBlack flex items-center justify-center shadow-sm flex-shrink-0">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div id="cartModalBody" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-4"></div>
+      <div id="menuSectionTabs" class="shrink-0 items-center px-3.5 py-2.5 border-b border-gray-100 flex gap-2 overflow-x-auto no-scrollbar bg-white"></div>
+      <div id="menuItemsList" class="p-3.5 overflow-y-auto space-y-2.5 flex-1 min-h-0"></div>
     </div>
   </div>
 
-  <!-- Ride Booking Modal -->
-  <div id="rideModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-end justify-center" onclick="backdropClose(event,'rideModal')">
-    <div class="w-full max-w-lg bg-white rounded-t-3xl max-h-[90vh] flex flex-col overflow-hidden sheet-up">
-      <div class="shrink-0 px-4 py-3.5 flex items-center justify-between" style="background:#F8CB46;">
+  <!-- ==================== CHECKOUT / CART DRAWER ==================== -->
+  <div id="cartDrawer" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col slide-up overflow-hidden">
+      <div class="p-4 border-b border-gray-100 flex items-center justify-between">
         <div>
-          <h3 id="rideModalTitle" class="text-base font-extrabold text-neutral-900">Book a Ride</h3>
-          <p id="rideModalSub" class="text-[11px] font-semibold text-neutral-800">Bike • Auto • Car in Bansagar</p>
+          <h3 class="font-black text-base text-grabBlack">Your Cart &amp; Checkout</h3>
+          <p class="text-[11px] font-bold text-grabGreen">Free Delivery on 1st Order • ₹200+ Food Free</p>
         </div>
-        <button onclick="closeModal('rideModal')" class="w-8 h-8 rounded-full bg-white font-bold text-lg">×</button>
+        <button type="button" onclick="closeCartDrawer()" aria-label="Close" class="w-8 h-8 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
       </div>
-      <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
-        <div class="grid grid-cols-3 gap-2">
-          <button id="veh_bike" onclick="selectVehicle('Bike')" class="rounded-xl border-2 border-[#0E801E] bg-emerald-50 p-2.5 text-center tap">
-            <div class="text-xl">🏍️</div><div class="text-xs font-extrabold">Bike</div><div class="text-[10px] font-bold text-[#0E801E]">From ₹25</div>
-          </button>
-          <button id="veh_auto" onclick="selectVehicle('Auto')" class="rounded-xl border-2 border-neutral-200 bg-white p-2.5 text-center tap">
-            <div class="text-xl">🛺</div><div class="text-xs font-extrabold">Auto</div><div class="text-[10px] font-bold text-neutral-600">From ₹50</div>
-          </button>
-          <button id="veh_car" onclick="selectVehicle('Car')" class="rounded-xl border-2 border-neutral-200 bg-white p-2.5 text-center tap">
-            <div class="text-xl">🚗</div><div class="text-xs font-extrabold">Car</div><div class="text-[10px] font-bold text-neutral-600">From ₹150</div>
-          </button>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <div id="cartItemsContainer" class="space-y-2"></div>
+
+        <!-- Delivery Zone -->
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2">
+          <label class="text-[11px] font-black text-grabBlack flex items-center justify-between">
+            <span><i class="fa-solid fa-motorcycle text-grabGreen mr-1"></i> Delivery Zone</span>
+            <span id="cartDeliveryFeeBadge" class="text-grabGreen">₹19</span>
+          </label>
+          <select id="cartAreaSelect" onchange="onAreaChange(this.value)" class="w-full bg-white rounded-xl px-3 py-2 text-xs font-bold border border-amber-200 outline-none">
+            <option value="Bansagar">Bansagar — ₹19</option>
+            <option value="Deolond">Deolond — ₹19</option>
+            <option value="Chachai">Chachai — ₹29</option>
+            <option value="Bakeli">Bakeli — ₹33</option>
+            <option value="Kaithaha">Kaithaha — ₹33</option>
+          </select>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer">
+            <input type="checkbox" id="firstOrderToggle" checked onchange="updateCartUI()" class="accent-grabGreen w-4 h-4 rounded" />
+            <span class="text-[11px] font-extrabold text-grabGreen">Apply Free Delivery (1st Order Offer)</span>
+          </label>
         </div>
-        <div class="flex gap-2">
-          <input id="ridePickup" type="text" placeholder="Pickup location *" class="flex-1 border border-neutral-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#0E801E]" />
-          <button onclick="fetchGPSLocation('ride')" class="shrink-0 bg-neutral-900 text-white text-xs font-bold px-3 rounded-xl">◎ GPS</button>
+
+        <!-- Bill Summary -->
+        <div class="bg-gray-50 rounded-2xl p-3 space-y-1.5 text-xs">
+          <div class="flex justify-between font-medium text-gray-600">
+            <span>Item Subtotal</span>
+            <span id="billItemTotal">₹0</span>
+          </div>
+          <div class="flex justify-between font-medium text-gray-600">
+            <span>Delivery Charge</span>
+            <span id="billDeliveryFee" class="text-grabGreen font-bold">₹0</span>
+          </div>
+          <div class="border-t border-gray-200 pt-1.5 flex justify-between font-black text-sm text-grabBlack">
+            <span>Grand Total</span>
+            <span id="billGrandTotal">₹0</span>
+          </div>
         </div>
-        <input id="rideDrop" type="text" placeholder="Drop location *" class="w-full border border-neutral-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#0E801E]" />
+
+        <!-- Customer Details & Payment Mode -->
+        <div class="space-y-2.5">
+          <input id="custName" type="text" placeholder="Customer Full Name *" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-grabGreen" />
+          <input id="custPhone" type="tel" maxlength="10" placeholder="10-Digit Mobile Number *" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-grabGreen" />
+          <textarea id="custAddress" rows="2" placeholder="Delivery Address / Landmark *" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-grabGreen"></textarea>
+
+          <div>
+            <div class="text-[11px] font-black text-grabBlack mb-1.5">Payment Mode</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="payCodBtn" onclick="setPaymentMode('COD')" class="border-2 border-grabGreen bg-green-50 text-grabGreen font-black text-xs py-2 rounded-xl">Cash on Delivery (COD)</button>
+              <button type="button" id="payUpiBtn" onclick="setPaymentMode('UPI')" class="border-2 border-gray-200 bg-white text-gray-700 font-black text-xs py-2 rounded-xl">UPI / Online</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 border-t border-gray-100 bg-white">
+        <button type="button" id="placeOrderBtn" onclick="placeLiveOrder()" class="w-full bg-grabGreen hover:bg-grabGreenDark text-white font-black py-3 rounded-2xl text-sm shadow-md active:scale-[0.98] transition">
+          Place Order (WhatsApp + Firebase)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. RAPIDO-STYLE RIDE BOOKING MODAL ==================== -->
+  <div id="rideModal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col slide-up overflow-hidden">
+      <div class="p-4 bg-grabYellow flex items-center justify-between">
+        <div>
+          <h3 class="font-black text-base text-grabBlack"><i class="fa-solid fa-route mr-1"></i> Book a Ride</h3>
+          <p class="text-[11px] font-bold text-gray-800">Bike • Auto • E-Rickshaw • Outstation Car</p>
+        </div>
+        <button type="button" onclick="closeRideModal()" aria-label="Close" class="w-8 h-8 rounded-full bg-white text-grabBlack flex items-center justify-center shadow-sm">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <div class="w-full rounded-2xl overflow-hidden border border-gray-200 shadow-sm bg-gray-100">
+          <img src="59b8c633.png" alt="Grabit Bansagar Ride Booking" class="w-full h-40 sm:h-48 object-cover object-center hd-photo" onerror="this.src='https://placehold.co/600x320/F8CB46/111111?text=Grabit+Ride+Booking'" />
+        </div>
+
         <div class="grid grid-cols-2 gap-2">
-          <input id="rideName" type="text" placeholder="Your Name *" class="border border-neutral-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#0E801E]" />
-          <input id="ridePhone" type="tel" maxlength="10" placeholder="10-Digit Mobile *" class="border border-neutral-300 rounded-xl px-3 py-2.5 text-xs font-semibold focus:outline-none focus:border-[#0E801E]" />
+          <button type="button" onclick="selectRideVehicle('Bike', 'Est. ₹25 – ₹40')" class="ride-v-btn border-2 border-grabGreen bg-green-50 rounded-2xl p-2.5 text-left" data-vehicle="Bike">
+            <i class="fa-solid fa-motorcycle text-grabGreen text-lg"></i>
+            <div class="font-black text-xs text-grabBlack mt-1">Bike</div>
+            <div class="text-[10px] font-semibold text-gray-500">Fast • ₹25+</div>
+          </button>
+          <button type="button" onclick="selectRideVehicle('Auto', 'Est. ₹40 – ₹80')" class="ride-v-btn border-2 border-gray-200 bg-white rounded-2xl p-2.5 text-left" data-vehicle="Auto">
+            <i class="fa-solid fa-taxi text-amber-500 text-lg"></i>
+            <div class="font-black text-xs text-grabBlack mt-1">Auto</div>
+            <div class="text-[10px] font-semibold text-gray-500">3 Persons • ₹40+</div>
+          </button>
+          <button type="button" onclick="selectRideVehicle('E-Rickshaw', 'Est. ₹20 – ₹50')" class="ride-v-btn border-2 border-gray-200 bg-white rounded-2xl p-2.5 text-left" data-vehicle="E-Rickshaw">
+            <i class="fa-solid fa-bolt text-blue-500 text-lg"></i>
+            <div class="font-black text-xs text-grabBlack mt-1">E-Rickshaw</div>
+            <div class="text-[10px] font-semibold text-gray-500">Budget • ₹20+</div>
+          </button>
+          <button type="button" onclick="selectRideVehicle('Car', '₹12/km onwards')" class="ride-v-btn border-2 border-gray-200 bg-white rounded-2xl p-2.5 text-left" data-vehicle="Car">
+            <i class="fa-solid fa-car text-grabBlack text-lg"></i>
+            <div class="font-black text-xs text-grabBlack mt-1">Car / Outstation</div>
+            <div class="text-[10px] font-extrabold text-amber-700">Long Distance</div>
+          </button>
         </div>
-        <div id="rideGpsStatus" class="text-[11px] font-semibold text-neutral-500"></div>
-        <button onclick="submitRide()" id="rideSubmitBtn" class="w-full bg-[#0E801E] text-white font-extrabold text-sm py-3 rounded-xl shadow tap">Confirm Ride Booking</button>
-      </div>
-    </div>
-  </div>
 
-  <!-- Parchi Modal -->
-  <div id="parchiModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-end justify-center" onclick="backdropClose(event,'parchiModal')">
-    <div class="w-full max-w-lg bg-white rounded-t-3xl max-h-[85vh] flex flex-col overflow-hidden sheet-up">
-      <div class="shrink-0 px-4 py-3.5 bg-[#0E801E] text-white flex items-center justify-between">
-        <h3 id="parchiModalTitle" class="text-base font-extrabold">Send Parchi / Item List</h3>
-        <button onclick="closeModal('parchiModal')" class="w-8 h-8 rounded-full bg-white/20 font-bold text-lg">×</button>
-      </div>
-      <div class="flex-1 min-h-0 overflow-y-auto p-4 space-y-3">
-        <textarea id="parchiText" rows="4" placeholder="Example: 2 kg Aloo, 1 kg Pyaz, 5 kg Atta, 1L Mustard Oil..." class="w-full border border-neutral-300 rounded-xl p-3 text-xs font-semibold focus:outline-none focus:border-[#0E801E]"></textarea>
+        <div class="bg-green-50 border border-green-200 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+          <span class="font-bold text-gray-700">Estimated Fare:</span>
+          <span id="rideFareEstimate" class="font-black text-grabGreen">Est. ₹25 – ₹40</span>
+        </div>
+
+        <input id="ridePickup" type="text" placeholder="Pickup Location *" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-grabGreen" />
+        <input id="rideDrop" type="text" placeholder="Drop Location *" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-grabGreen" />
         <div class="grid grid-cols-2 gap-2">
-          <input id="parchiName" type="text" placeholder="Your Name *" class="border border-neutral-300 rounded-xl px-3 py-2.5 text-xs font-semibold" />
-          <input id="parchiPhone" type="tel" maxlength="10" placeholder="10-Digit Mobile *" class="border border-neutral-300 rounded-xl px-3 py-2.5 text-xs font-semibold" />
+          <input id="rideName" type="text" placeholder="Your Name *" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-grabGreen" />
+          <input id="ridePhone" type="tel" maxlength="10" placeholder="Mobile No. *" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-grabGreen" />
         </div>
-        <input id="parchiAddr" type="text" placeholder="House / Landmark *" class="w-full border border-neutral-300 rounded-xl px-3 py-2.5 text-xs font-semibold" />
-        <button onclick="submitParchi()" id="parchiSubmitBtn" class="w-full bg-[#0E801E] text-white font-extrabold text-sm py-3 rounded-xl tap">Send List on WhatsApp</button>
+      </div>
+
+      <div class="p-4 border-t border-gray-100">
+        <button type="button" onclick="submitRideBooking()" class="w-full bg-grabGreen text-white font-black py-3 rounded-2xl text-sm shadow-md active:scale-[0.98]">
+          Confirm Ride (WhatsApp + Firebase)
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Saved Modal -->
-  <div id="savedModal" class="hidden fixed inset-0 z-40 bg-black/55 flex items-end justify-center" onclick="backdropClose(event,'savedModal')">
-    <div class="w-full max-w-lg bg-white rounded-t-3xl max-h-[85vh] flex flex-col overflow-hidden sheet-up">
-      <div class="shrink-0 px-4 py-3.5 bg-neutral-900 text-white flex items-center justify-between">
-        <h3 id="savedModalTitle" class="text-base font-extrabold">Saved Items</h3>
-        <button onclick="closeModal('savedModal')" class="w-8 h-8 rounded-full bg-white/15 font-bold text-lg">×</button>
-      </div>
-      <div id="savedModalBody" class="flex-1 min-h-0 overflow-y-auto px-4 py-2"></div>
-    </div>
-  </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-[60] bg-grabBlack text-grabYellow border border-grabYellow/40 text-xs font-extrabold px-4 py-2.5 rounded-2xl shadow-xl max-w-[90vw] text-center"></div>
 
-  <!-- Global Search Modal -->
-  <div id="searchModal" class="hidden fixed inset-0 z-40 bg-white flex flex-col">
-    <div class="shrink-0 px-3 pt-3 pb-2.5 border-b border-neutral-200 flex items-center gap-2" style="background:#F8CB46;">
-      <button onclick="closeModal('searchModal')" class="w-9 h-9 rounded-full bg-white font-bold text-lg shrink-0">←</button>
-      <input id="globalSearchInput" oninput="renderSearchResults()" type="text" placeholder="Search food, kirana, repair, gifts..." class="flex-1 bg-white rounded-xl px-3.5 py-2.5 text-xs font-bold focus:outline-none" />
-    </div>
-    <div id="searchResultsBody" class="flex-1 min-h-0 overflow-y-auto px-4 py-2"></div>
-  </div>
-
-  <!-- Toast -->
-  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-neutral-900 text-white text-xs font-bold px-4 py-2 rounded-full shadow-xl max-w-[92vw] text-center"></div>
-
-<script>
-/* Safe storage wrapper (never crashes in WebView / sandboxed preview / corrupted old data) */
-var _memStore = {};
-function storeGet(key, fallback) {
-  try {
-    var v = window.localStorage.getItem(key);
-    return (v === null || v === undefined || v === 'undefined') ? fallback : v;
-  } catch (e) {
-    return Object.prototype.hasOwnProperty.call(_memStore, key) ? _memStore[key] : fallback;
-  }
-}
-function storeSet(key, val) {
-  _memStore[key] = String(val);
-  try { window.localStorage.setItem(key, String(val)); } catch (e) {}
-}
-function storeGetJSON(key, fallback) {
-  try {
-    var raw = storeGet(key, '');
-    if (!raw) return fallback;
-    var parsed = JSON.parse(raw);
-    return (parsed === null || parsed === undefined) ? fallback : parsed;
-  } catch (e) {
-    return fallback;
-  }
-}
-function storeSetJSON(key, obj) {
-  try { storeSet(key, JSON.stringify(obj)); } catch (e) {}
-}
-
-window.addEventListener('error', function(ev) {
-  try {
-    var el = document.getElementById('toast');
-    if (el && ev && ev.message) {
-      el.textContent = 'Error: ' + ev.message;
-      el.classList.remove('hidden');
-    }
-  } catch (e) {}
-});
-
-/* Config */
-var SUPPORT_PHONE = '8085303040';
-var AREA_FEES = {
-  'Deolond (Bansagar)': 19,
-  'Chachai': 29,
-  'Bakeli': 29,
-  'Kaithaha': 29
-};
-var FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: 'grabit-bansagar.firebaseapp.com',
-  databaseURL: 'https://grabit-bansagar-default-rtdb.firebaseio.com',
-  projectId: 'grabit-bansagar',
-  storageBucket: 'grabit-bansagar.firebasestorage.app',
-  messagingSenderId: '',
-  appId: ''
-};
-
-var db = null;
-var auth = null;
-var currentUid = null;
-var lang = storeGet('grabit_lang', 'en') === 'hi' ? 'hi' : 'en';
-var selectedArea = storeGet('grabit_area', 'Deolond (Bansagar)');
-if (!AREA_FEES[selectedArea]) selectedArea = 'Deolond (Bansagar)';
-var userGps = null;
-var _rawCart = storeGetJSON('grabit_cart', {});
-var cart = (_rawCart && typeof _rawCart === 'object' && !Array.isArray(_rawCart)) ? _rawCart : {};
-var _rawSaved = storeGetJSON('grabit_saved', []);
-var savedIds = Array.isArray(_rawSaved) ? _rawSaved : [];
-var expandedDescs = {};
-var customCategories = {};
-var categoryOverrides = {};
-var customMenu = {};
-var itemOverrides = {};
-var activeCatId = null;
-var activeCatSub = 'All';
-var activePartnerId = null;
-var activeMenuSec = 'All';
-var activePartnerFilter = 'all';
-var selectedVehicle = 'Bike';
-var heroIdx = 0;
-var heroTimer = null;
-
-function esc(s) {
-  return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-function cleanPhone10(v) {
-  var d = String(v || '').replace(/\D/g, '');
-  return d.length >= 10 ? d.slice(-10) : d;
-}
-function makeCardArt(emoji, bg1, bg2, label) {
-  var short = String(label || '').slice(0, 18);
-  var svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">' +
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/>' +
-    '</linearGradient></defs>' +
-    '<rect width="240" height="240" rx="28" fill="url(#g)"/>' +
-    '<circle cx="195" cy="45" r="46" fill="rgba(255,255,255,0.22)"/>' +
-    '<circle cx="38" cy="200" r="52" fill="rgba(255,255,255,0.16)"/>' +
-    '<text x="120" y="' + (short ? '118' : '128') + '" font-size="86" text-anchor="middle" dominant-baseline="middle">' + emoji + '</text>' +
-    (short ? '<text x="120" y="198" font-family="sans-serif" font-weight="700" font-size="18" fill="#1F2937" text-anchor="middle">' + esc(short) + '</text>' : '') +
-    '</svg>';
-  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-}
-window.handleImgErr = function(img) {
-  img.onerror = null;
-  img.src = makeCardArt(img.getAttribute('data-em') || '🛍️', img.getAttribute('data-b1') || '#FEF3C7', img.getAttribute('data-b2') || '#FDE68A', img.getAttribute('data-lb') || '');
-};
-function itemImgUrl(it) {
-  var lbl = lang === 'hi' ? (it.nameHi || it.nameEn) : it.nameEn;
-  var fallback = makeCardArt(it.em || '🛍️', (it.bg && it.bg[0]) || '#FEF3C7', (it.bg && it.bg[1]) || '#FDE68A', lbl);
-  if (it.img && /^https:\/\//i.test(it.img)) return { src: it.img, fallback: fallback };
-  return { src: fallback, fallback: fallback };
-}
-function vegIcon(veg) {
-  if (veg === true) {
-    return '<span class="inline-flex w-4 h-4 rounded-[4px] border-[1.5px] border-[#0E801E] items-center justify-center shrink-0" title="Veg"><span class="w-2 h-2 rounded-full bg-[#0E801E]"></span></span>';
-  }
-  if (veg === false) {
-    return '<span class="inline-flex w-4 h-4 rounded-[4px] border-[1.5px] border-[#B91C1C] items-center justify-center shrink-0" title="Non-Veg"><span class="w-0 h-0 border-l-[4px] border-r-[4px] border-b-[7px] border-l-transparent border-r-transparent border-b-[#B91C1C]"></span></span>';
-  }
-  return '';
-}
-var CHILI_SVG = '<svg viewBox="0 0 24 24" class="w-3.5 h-3.5 fill-[#E23744] shrink-0"><path d="M16 3c-.6 0-1.1.3-1.4.8l-.8 1.5C10.5 6.3 7.3 9.2 6.2 13.1c-.8 2.9.2 6.2 1.8 7.5.3.2.7.1.8-.2.2-.4 0-.8-.3-1.1-1-.9-1.6-3.3-1-5.6.8-2.9 3.1-5.2 5.9-6 2.1-.6 4.1-.4 5.1-.1.5.1.9-.3.8-.8-.2-1.4-1.4-2.8-2.9-3.1L16.8 4c.2-.5-.2-1-.8-1z"/></svg>';
-function chiliIcons(n) {
-  var count = Math.max(0, Math.min(2, Number(n) || 0));
-  return count ? ('<span class="inline-flex items-center -space-x-0.5">' + CHILI_SVG.repeat(count) + '</span>') : '';
-}
-function showToast(msg) {
-  var el = document.getElementById('toast');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.remove('hidden');
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(function() { el.classList.add('hidden'); }, 2600);
-}
-function openWhatsApp(msg) {
-  window.open('https://wa.me/91' + SUPPORT_PHONE + '?text=' + encodeURIComponent(msg), '_blank');
-}
-function closeModal(id) {
-  var el = document.getElementById(id);
-  if (el) el.classList.add('hidden');
-  if (id === 'menuModal') {
-    var pop = document.getElementById('menuJumpPopover');
-    if (pop) pop.classList.add('hidden');
-  }
-}
-function backdropClose(e, id) {
-  if (e && e.target && e.target.id === id) closeModal(id);
-}
-function scrollToSection(id) {
-  var el = document.getElementById(id);
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-/* Firebase */
-function ensureCustomerAuth() {
-  if (!auth) return Promise.resolve(null);
-  if (auth.currentUser) {
-    currentUid = auth.currentUser.uid;
-    return Promise.resolve(currentUid);
-  }
-  return auth.signInAnonymously()
-    .then(function(cred) { currentUid = cred.user ? cred.user.uid : null; return currentUid; })
-    .catch(function() { return null; });
-}
-function initFirebase() {
-  try {
-    if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('PASTE') === -1) {
-      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-      auth = firebase.auth();
+  <script>
+    // ==================== FIREBASE INITIALIZATION ====================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDHEK0o5tAabNtMT8EFW-zfmRSEuP5tDk",
+      authDomain: "grabit-bansagar.firebaseapp.com",
+      databaseURL: "https://grabit-bansagar-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "grabit-bansagar",
+      storageBucket: "grabit-bansagar.firebasestorage.app",
+      messagingSenderId: "703043815662",
+      appId: "1:703043815662:web:f4c801247e9141fe854bff"
+    };
+    let db = null;
+    if (typeof firebase !== 'undefined') {
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
       db = firebase.database();
-      ensureCustomerAuth().then(function() {
-        db.ref('categories').on('value', function(s) { customCategories = s.val() || {}; renderCategoryGrids(); });
-        db.ref('categoryOverrides').on('value', function(s) { categoryOverrides = s.val() || {}; renderCategoryGrids(); });
-        db.ref('customMenu').on('value', function(s) { customMenu = s.val() || {}; renderPartners(activePartnerFilter); });
-        db.ref('itemOverrides').on('value', function(s) { itemOverrides = s.val() || {}; renderPartners(activePartnerFilter); });
+    } else {
+      console.warn('Firebase SDK is not loaded. Running in offline/WhatsApp-only mode.');
+    }
+
+    // ==================== UPGRADED HD DIFFERENT-STYLE PHOTO LIBRARY ====================
+    const IMG = {
+      noodles: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?auto=format&fit=crop&w=900&q=85',
+      manchurian: 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?auto=format&fit=crop&w=900&q=85',
+      friedrice: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=900&q=85',
+      pasta: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=900&q=85',
+      maggi: 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=900&q=85',
+      paneer: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85',
+      paneerAlt: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&w=900&q=85',
+      curry: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=900&q=85',
+      dal: 'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=900&q=85',
+      roti: 'https://images.unsplash.com/photo-1601050690117-94f5f6fa8bd7?auto=format&fit=crop&w=900&q=85',
+      paratha: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=900&q=85',
+      rice: 'https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=900&q=85',
+      biryani: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=900&q=85',
+      chicken: 'https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&w=900&q=85',
+      chickenDishAlt: 'https://images.unsplash.com/photo-1543353071-c953d88f7033?auto=format&fit=crop&w=900&q=85',
+      egg: 'https://images.unsplash.com/photo-1617054280194-9eb3deda5325?auto=format&fit=crop&w=900&q=85',
+      eggAlt: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=85',
+      soup: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=900&q=85',
+      salad: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=85',
+      snacks: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85',
+      fries: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=900&q=85',
+      sandwich: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=900&q=85',
+      pizza: 'https://images.pexels.com/photos/315755/pexels-photo-315755.jpeg?auto=compress&cs=tinysrgb&w=900',
+      pizzaAlt: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=900&q=85',
+      burger: 'https://images.pexels.com/photos/1639565/pexels-photo-1639565.jpeg?auto=compress&cs=tinysrgb&w=900',
+      hotdog: 'https://images.unsplash.com/photo-1619740455993-9e612b1af08a?auto=format&fit=crop&w=900&q=85',
+      roll: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=900&q=85',
+      donut: 'https://images.unsplash.com/photo-1551024601-bec78aea704b?auto=format&fit=crop&w=900&q=85',
+      patties: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85',
+      pastry: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=85',
+      cake: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=900&q=85',
+      sweets: 'https://images.unsplash.com/photo-1551028150-64b9f398f678?auto=format&fit=crop&w=900&q=85',
+      sweetsAlt: 'https://images.unsplash.com/photo-1599785209707-a456fc1337bb?auto=format&fit=crop&w=900&q=85',
+      grocery: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=85',
+      kirana: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=900&q=85',
+      medicine: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=900&q=85',
+      home: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=900&q=85',
+      electrician: 'https://images.unsplash.com/photo-1758101755915-462eddc23f57?auto=format&fit=crop&w=900&q=85',
+      powerSvc: 'https://images.unsplash.com/photo-1534224039826-c7a0eda0e6b3?auto=format&fit=crop&w=900&q=85',
+      icecream: 'https://images.unsplash.com/photo-1501443762994-82bd5dace89a?auto=format&fit=crop&w=900&q=85',
+      papad: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85',
+      // Distinct HD Fresh Meat, Fish & Farm Eggs
+      rawChicken: 'https://images.unsplash.com/photo-1627662234702-d9a86170325e?auto=format&fit=crop&w=900&q=85',
+      rawChickenAlt: 'https://images.unsplash.com/photo-1604503468506-a8da13d82791?auto=format&fit=crop&w=900&q=85',
+      rawMutton: 'https://images.unsplash.com/photo-1603048297172-c92544798d5a?auto=format&fit=crop&w=900&q=85',
+      rawMuttonAlt: 'https://images.pexels.com/photos/1074144/pexels-photo-1074144.jpeg?auto=compress&cs=tinysrgb&w=900',
+      rawFish: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=85',
+      rawEggs: 'https://images.unsplash.com/photo-1683963373842-69086b742c8a?auto=format&fit=crop&w=900&q=85',
+      // Distinct HD Electronics & Gadgets
+      appliance: 'https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?auto=format&fit=crop&w=900&q=85',
+      gadget: 'https://images.unsplash.com/photo-1609081219090-a6d81d3085bf?auto=format&fit=crop&w=900&q=85',
+      earbuds: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=85',
+      headphones: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=85',
+      phone: 'https://images.unsplash.com/photo-1603921326210-6edd2d60ca68?auto=format&fit=crop&w=900&q=85',
+      electronics: 'https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=900&q=85',
+      // Distinct HD Gifts, Toys, Home Decor & Indoor Plants
+      gift: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=900&q=85',
+      toy: 'https://images.unsplash.com/photo-1558060370-d644479cb6f7?auto=format&fit=crop&w=900&q=85',
+      decor: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=85',
+      wallLight: 'https://images.unsplash.com/photo-1674672670977-bcf517fc2376?auto=format&fit=crop&w=900&q=85',
+      modernDecor: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=85',
+      plant: 'https://images.unsplash.com/photo-1463936575829-25148e1db1b8?auto=format&fit=crop&w=900&q=85',
+      indoorPlant: 'https://images.unsplash.com/photo-1513360994626-fc3639d1cc82?auto=format&fit=crop&w=900&q=85',
+      greenPlant: 'https://images.unsplash.com/photo-1545696648-8e941296a2ad?auto=format&fit=crop&w=900&q=85',
+      repair: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=900&q=85'
+    };
+
+    const AREA_FEES = { Bansagar: 19, Deolond: 19, Chachai: 29, Bakeli: 33, Kaithaha: 33 };
+    let currentArea = 'Bansagar';
+    let currentLang = 'en';
+    let paymentMode = 'COD';
+    let selectedRideVehicle = 'Bike';
+    let selectedRideFare = 'Est. ₹25 – ₹40';
+    let cart = {};
+    let activePartnerId = null;
+    let activePartnerSection = 'ALL';
+    let activeCategoryKey = null;
+    let activeCategorySub = 'ALL';
+
+    const mk = (id, cat, sec, en, hi, price, img) => ({ id, cat, sec, en, hi, price, img });
+
+    // ==================== VEG / NON-VEG FSSAI CLASSIFICATION HELPER ====================
+    function getDietType(p, item) {
+      const cat = (item && item.cat ? item.cat : '').toLowerCase();
+      const nonFoodCats = ['electronics', 'gifts_toys', 'home_decor', 'service_center', 'home_services', 'medicine'];
+      const nonFoodPartners = ['electronics', 'gifts_decor', 'service_center', 'homesvc', 'medical'];
+      if (nonFoodCats.includes(cat)) return 'none';
+      if (p && nonFoodPartners.includes(p.id) && !['food', 'bakery', 'grocery', 'veg_fruits', 'meat_fish'].includes(cat)) return 'none';
+      if (cat === 'meat_fish' || (p && (p.id === 'freshmeat' || p.id === 'sonu'))) return 'nonveg';
+      const label = `${item ? item.en : ''} ${item && item.sec ? item.sec : ''}`.toLowerCase();
+      if (/chicken|mutton|fish|egg|non-veg|keema|lollipop|anda|omelette|poch|meat|prawn/.test(label)) return 'nonveg';
+      return 'veg';
+    }
+
+    function getDietBadge(diet, overlay = false, darkBg = false) {
+      if (diet === 'none') {
+        return darkBg ? '<i class="fa-solid fa-tag text-[9px] text-grabYellow flex-shrink-0"></i>' : '';
+      }
+      const isNonVeg = diet === 'nonveg';
+      const borderCls = isNonVeg
+        ? (darkBg ? 'border-red-500' : 'border-red-600')
+        : (darkBg ? 'border-green-400' : 'border-grabGreen');
+      const fillCls = isNonVeg
+        ? (darkBg ? 'bg-red-500' : 'bg-red-600')
+        : (darkBg ? 'bg-green-400' : 'bg-grabGreen');
+      const wrapCls = overlay ? 'bg-white/95 shadow-sm p-[2px] rounded-[4px]' : '';
+      return `<span class="inline-flex items-center justify-center flex-shrink-0 ${wrapCls}" title="${isNonVeg ? 'Non-Veg' : 'Pure Veg'}">
+        <span class="w-3 h-3 rounded-[3px] border-[1.5px] ${borderCls} flex items-center justify-center">
+          <span class="w-1.5 h-1.5 rounded-full ${fillCls}"></span>
+        </span>
+      </span>`;
+    }
+
+    const UI_TEXT = {
+      en: {
+        tagline: 'FAST LOCAL DELIVERY',
+        catFood: 'Food & Restaurants',
+        catGrocery: 'Grocery & Kitchen',
+        catHousehold: 'Household Essentials',
+        partners: 'Partner Shops & Restaurants',
+        viewCart: 'View Cart',
+        freeDel: 'Free Delivery on 1st Order',
+        navHome: 'Home',
+        navServices: 'Categories',
+        navPartners: 'Partners',
+        navCart: 'Cart',
+        searchPh: 'Search "Paneer", "Samosa", "Pizza"...'
+      },
+      hi: {
+        tagline: 'तेज़ लोकल डिलीवरी',
+        catFood: 'फूड व रेस्टोरेंट्स',
+        catGrocery: 'किराना व किचन',
+        catHousehold: 'घरेलू व होम सर्विसेज',
+        partners: 'पार्टनर दुकानें व रेस्टोरेंट्स',
+        viewCart: 'कार्ट देखें',
+        freeDel: 'पहले ऑर्डर पर फ्री डिलीवरी',
+        navHome: 'होम',
+        navServices: 'कैटेगरी',
+        navPartners: 'पार्टनर्स',
+        navCart: 'कार्ट',
+        searchPh: '"पनीर", "समोसा", "पिज्जा" खोजें...'
+      }
+    };
+
+    // ==================== LOCAL PARTNERS & FULL MENUS ====================
+    const PARTNERS = [
+      {
+        id: 'bittu',
+        categories: ['food'],
+        nameEn: 'Bittu ki Kutiya',
+        nameHi: 'बिट्टू की कुटिया',
+        subEn: 'Prop. Akhilesh Gupta (9203559436) • Chinese Dhamal, Paneer/Sabjiya, Kaju Khazana, Rotiyan & Nashta',
+        subHi: 'प्रो. अखिलेश गुप्ता (9203559436) • चाइनीज धमाल, पनीर/सब्जियां, काजू खजाना, रोटियां व नाश्ता',
+        rating: '4.8',
+        time: '20-30 min',
+        badge: 'Pure Veg',
+        img: IMG.paneer,
+        items: [
+          mk('bk_c1', 'food', 'Chinese Dhamal', 'Chowmein (Full)', 'चाउमीन (फुल)', 60, IMG.noodles),
+          mk('bk_c2', 'food', 'Chinese Dhamal', 'Chowmein (Half)', 'चाउमीन (हाफ)', 35, IMG.noodles),
+          mk('bk_c3', 'food', 'Chinese Dhamal', 'Chowmein & Manchurian (Full)', 'चाउमीन व मंचूरियन (फुल)', 80, IMG.noodles),
+          mk('bk_c4', 'food', 'Chinese Dhamal', 'Chowmein & Manchurian (Half)', 'चाउमीन व मंचूरियन (हाफ)', 45, IMG.noodles),
+          mk('bk_c5', 'food', 'Chinese Dhamal', 'Dry Manchurian (Full)', 'ड्राई मंचूरियन (फुल)', 60, IMG.manchurian),
+          mk('bk_c6', 'food', 'Chinese Dhamal', 'Dry Manchurian (Half)', 'ड्राई मंचूरियन (हाफ)', 35, IMG.manchurian),
+          mk('bk_c7', 'food', 'Chinese Dhamal', 'Gravy Manchurian (Full)', 'ग्रेवी मंचूरियन (फुल)', 60, IMG.manchurian),
+          mk('bk_c8', 'food', 'Chinese Dhamal', 'Gravy Manchurian (Half)', 'ग्रेवी मंचूरियन (हाफ)', 35, IMG.manchurian),
+          mk('bk_c9', 'food', 'Chinese Dhamal', 'Hakka Noodles (Full)', 'हक्का नूडल्स (फुल)', 80, IMG.noodles),
+          mk('bk_c10', 'food', 'Chinese Dhamal', 'Hakka Noodles (Half)', 'हक्का नूडल्स (हाफ)', 45, IMG.noodles),
+          mk('bk_c11', 'food', 'Chinese Dhamal', 'Veg 65', 'वेज 65', 80, IMG.manchurian),
+          mk('bk_c12', 'food', 'Chinese Dhamal', 'Pasta (Full)', 'पास्ता (फुल)', 60, IMG.pasta),
+          mk('bk_c13', 'food', 'Chinese Dhamal', 'Pasta (Half)', 'पास्ता (हाफ)', 35, IMG.pasta),
+          mk('bk_c14', 'food', 'Chinese Dhamal', 'Pasta Manchurian (Full)', 'पास्ता मंचूरियन (फुल)', 70, IMG.pasta),
+          mk('bk_c15', 'food', 'Chinese Dhamal', 'Pasta Manchurian (Half)', 'पास्ता मंचूरियन (हाफ)', 40, IMG.pasta),
+          mk('bk_c16', 'food', 'Chinese Dhamal', 'Fried Rice (Full)', 'फ्राइड राइस (फुल)', 60, IMG.friedrice),
+          mk('bk_c17', 'food', 'Chinese Dhamal', 'Fried Rice (Half)', 'फ्राइड राइस (हाफ)', 35, IMG.friedrice),
+          mk('bk_c18', 'food', 'Chinese Dhamal', 'One Garlic Rice (Full)', 'वन गार्लिक राइस (फुल)', 70, IMG.friedrice),
+          mk('bk_c19', 'food', 'Chinese Dhamal', 'One Garlic Rice (Half)', 'वन गार्लिक राइस (हाफ)', 40, IMG.friedrice),
+          mk('bk_c20', 'food', 'Chinese Dhamal', 'Singapuri Rice (Full)', 'सिंगापुरी राइस (फुल)', 90, IMG.friedrice),
+          mk('bk_c21', 'food', 'Chinese Dhamal', 'Singapuri Rice (Half)', 'सिंगापुरी राइस (हाफ)', 50, IMG.friedrice),
+          mk('bk_c22', 'food', 'Chinese Dhamal', 'Manchurian Rice (Full)', 'मंचूरियन राइस (फुल)', 70, IMG.friedrice),
+          mk('bk_c23', 'food', 'Chinese Dhamal', 'Manchurian Rice (Half)', 'मंचूरियन राइस (हाफ)', 40, IMG.friedrice),
+          mk('bk_c24', 'food', 'Chinese Dhamal', 'Fried Rice Mix (Full)', 'फ्राइड राइस मिक्स (फुल)', 80, IMG.friedrice),
+          mk('bk_c25', 'food', 'Chinese Dhamal', 'Fried Rice Mix (Half)', 'फ्राइड राइस मिक्स (हाफ)', 45, IMG.friedrice),
+          mk('bk_c26', 'food', 'Chinese Dhamal', 'Chilli Paneer (Full)', 'चिल्ली पनीर (फुल)', 120, IMG.paneerAlt),
+          mk('bk_c27', 'food', 'Chinese Dhamal', 'Chilli Paneer (Half)', 'चिल्ली पनीर (हाफ)', 70, IMG.paneerAlt),
+          mk('bk_c28', 'food', 'Chinese Dhamal', 'Maggi Plain', 'मैगी प्लेन', 30, IMG.maggi),
+          mk('bk_c29', 'food', 'Chinese Dhamal', 'Masala Maggi (Veg)', 'मसाला मैगी (वेज)', 50, IMG.maggi),
+          mk('bk_k1', 'food', 'Kaju & Papad', 'Kaju Curry', 'काजू करी', 200, IMG.curry),
+          mk('bk_k2', 'food', 'Kaju & Papad', 'Kaju Masala', 'काजू मसाला', 200, IMG.curry),
+          mk('bk_k3', 'food', 'Kaju & Papad', 'Kaju Paneer Masala', 'काजू पनीर मसाला', 240, IMG.paneer),
+          mk('bk_k4', 'food', 'Kaju & Papad', 'Fry Papad', 'फ्राई पापड़', 15, IMG.papad),
+          mk('bk_k5', 'food', 'Kaju & Papad', 'Roasted Papad', 'रोस्टेड पापड़', 10, IMG.papad),
+          mk('bk_k6', 'food', 'Kaju & Papad', 'Masala Papad', 'मसाला पापड़', 30, IMG.papad),
+          mk('bk_r1', 'food', 'Rotiyan', 'Plain Roti', 'प्लेन रोटी', 7, IMG.roti),
+          mk('bk_r2', 'food', 'Rotiyan', 'Butter Roti', 'बटर रोटी', 10, IMG.roti),
+          mk('bk_r3', 'food', 'Rotiyan', 'Plain Paratha', 'प्लेन पराठा', 20, IMG.paratha),
+          mk('bk_r4', 'food', 'Rotiyan', 'Aloo Paratha', 'आलू पराठा', 30, IMG.paratha),
+          mk('bk_p1', 'food', 'Paneer & Sabji', 'Paneer Butter Masala', 'पनीर बटर मसाला', 160, IMG.paneer),
+          mk('bk_p2', 'food', 'Paneer & Sabji', 'Palak Paneer', 'पालक पनीर', 170, IMG.paneerAlt),
+          mk('bk_p3', 'food', 'Paneer & Sabji', 'Kadhai Paneer', 'कढ़ाई पनीर', 160, IMG.paneer),
+          mk('bk_p4', 'food', 'Paneer & Sabji', 'Paneer Bhurji', 'पनीर भुर्जी', 150, IMG.paneerAlt),
+          mk('bk_p5', 'food', 'Paneer & Sabji', 'Shahi Paneer', 'शाही पनीर', 180, IMG.paneer),
+          mk('bk_p6', 'food', 'Paneer & Sabji', 'Paneer Do Pyaza', 'पनीर दो प्याजा', 190, IMG.paneerAlt),
+          mk('bk_p7', 'food', 'Paneer & Sabji', 'Mix Veg', 'मिक्स वेज', 140, IMG.curry),
+          mk('bk_p8', 'food', 'Paneer & Sabji', 'Matar Paneer', 'मटर पनीर', 150, IMG.paneer),
+          mk('bk_p9', 'food', 'Paneer & Sabji', 'Bhindi Masala', 'भिन्डी मसाला', 120, IMG.curry),
+          mk('bk_p10', 'food', 'Paneer & Sabji', 'Aloo Jeera', 'आलू जीरा', 80, IMG.curry),
+          mk('bk_p11', 'food', 'Paneer & Sabji', 'Gobhi Matar Masala', 'गोभी मटर मसाला', 100, IMG.curry),
+          mk('bk_p12', 'food', 'Paneer & Sabji', 'Aloo Gobhi', 'आलू गोभी', 80, IMG.curry),
+          mk('bk_p13', 'food', 'Paneer & Sabji', 'Gobhi Aloo Matar', 'गोभी आलू मटर', 90, IMG.curry),
+          mk('bk_p14', 'food', 'Paneer & Sabji', 'Sev Tamatar', 'सेव टमाटर', 80, IMG.curry),
+          mk('bk_p15', 'food', 'Paneer & Sabji', 'Sev Tamatar Masala', 'सेव टमाटर मसाला', 100, IMG.curry),
+          mk('bk_p16', 'food', 'Paneer & Sabji', 'Mushroom Masala', 'मशरूम मसाला', 180, IMG.curry),
+          mk('bk_d1', 'food', 'Dal & Rice', 'Plain Dal', 'प्लेन दाल', 60, IMG.dal),
+          mk('bk_d2', 'food', 'Dal & Rice', 'Dal Tadka', 'दाल तड़का', 100, IMG.dal),
+          mk('bk_d3', 'food', 'Dal & Rice', 'Dal Fry', 'दाल फ्राई', 80, IMG.dal),
+          mk('bk_d4', 'food', 'Dal & Rice', 'Green Salad', 'ग्रीन सलाद', 40, IMG.salad),
+          mk('bk_d5', 'food', 'Dal & Rice', 'Plain Raita', 'प्लेन रायता', 30, IMG.salad),
+          mk('bk_d6', 'food', 'Dal & Rice', 'Boondi Raita', 'बूंदी रायता', 50, IMG.salad),
+          mk('bk_d7', 'food', 'Dal & Rice', 'Plain Dahi', 'प्लेन दही', 30, IMG.salad),
+          mk('bk_d8', 'food', 'Dal & Rice', 'Plain Rice', 'प्लेन राइस', 60, IMG.rice),
+          mk('bk_d9', 'food', 'Dal & Rice', 'Jeera Rice', 'जीरा राइस', 70, IMG.rice),
+          mk('bk_n1', 'food', 'Nashta & Bakery', 'Poha', 'पोहा', 40, IMG.snacks),
+          mk('bk_n2', 'food', 'Nashta & Bakery', 'Bread Pakoda (2 pc)', 'ब्रेड पकोड़ा (2 नग)', 40, IMG.snacks),
+          mk('bk_n3', 'food', 'Nashta & Bakery', 'Aloo Banda (2 pc)', 'आलू बंडा (2 नग)', 30, IMG.snacks),
+          mk('bk_n4', 'food', 'Nashta & Bakery', 'Sandwich (1 pc)', 'सैंडविच (1 नग)', 35, IMG.sandwich),
+          mk('bk_n5', 'food', 'Nashta & Bakery', 'Bread Butter (2 pc)', 'ब्रेड बटर (2 नग)', 15, IMG.sandwich),
+          mk('bk_n6', 'food', 'Nashta & Bakery', 'Pyaz Pakoda', 'प्याज पकोड़ा', 40, IMG.snacks),
+          mk('bk_n7', 'food', 'Nashta & Bakery', 'Paneer Pakoda', 'पनीर पकोड़ा', 120, IMG.snacks),
+          mk('bk_n8', 'food', 'Nashta & Bakery', 'Aloo Pakoda', 'आलू पकोड़ा', 30, IMG.snacks),
+          mk('bk_n9', 'food', 'Nashta & Bakery', 'Finger Chips', 'फिंगर चिप्स', 50, IMG.fries),
+          mk('bk_n10', 'food', 'Nashta & Bakery', 'Chana Roast', 'चना रोस्ट', 80, IMG.snacks),
+          mk('bk_n11', 'food', 'Nashta & Bakery', 'Cutlet (2 pc)', 'कटलेट (2 नग)', 50, IMG.snacks),
+          mk('bk_n12', 'food', 'Nashta & Bakery', 'Veg Soup', 'वेज सूप', 35, IMG.soup),
+          mk('bk_n13', 'food', 'Nashta & Bakery', 'Ginger Garlic Soup', 'जिन्जर गार्लिक सूप', 40, IMG.soup),
+          mk('bk_n14', 'food', 'Nashta & Bakery', 'Manchow Soup', 'मंचाउ सूप', 50, IMG.soup),
+          mk('bk_n20', 'bakery', 'Sweets & Ice Cream', 'Rasgulla', 'रसगुल्ला', 20, IMG.sweets),
+          mk('bk_n21', 'bakery', 'Sweets & Ice Cream', 'Vanilla Ice Cream', 'वनीला आइसक्रीम', 20, IMG.icecream)
+        ]
+      },
+      {
+        id: 'sanju',
+        categories: ['food'],
+        nameEn: 'Sanju Ki Haveli',
+        nameHi: 'संजू की हवेली',
+        subEn: 'सब्जियों का झमेला (Veg) • अंडो की बारात (Egg) • चिकन का मेला (Chicken)',
+        subHi: 'सब्जियों का झमेला (वेज) • अंडो की बारात (एग) • चिकन का मेला (चिकन)',
+        rating: '4.8',
+        time: '25-35 min',
+        badge: 'Veg • Egg • Chicken',
+        img: IMG.biryani,
+        items: [
+          mk('sj_v1', 'food', 'Veg Special', 'Veg Noodles / Chowmein (Full)', 'वेज नूडल्स / चाउमीन (फुल)', 100, IMG.noodles),
+          mk('sj_v2', 'food', 'Veg Special', 'Veg Noodles / Chowmein (Half)', 'वेज नूडल्स / चाउमीन (हाफ)', 50, IMG.noodles),
+          mk('sj_v3', 'food', 'Veg Special', 'Veg Hakka Noodles (Full)', 'वेज हक्का नूडल्स (फुल)', 100, IMG.noodles),
+          mk('sj_v4', 'food', 'Veg Special', 'Veg Hakka Noodles (Half)', 'वेज हक्का नूडल्स (हाफ)', 50, IMG.noodles),
+          mk('sj_v5', 'food', 'Veg Special', 'Veg Manchurian Noodles (Full)', 'वेज मंचूरियन नूडल्स (फुल)', 120, IMG.noodles),
+          mk('sj_v6', 'food', 'Veg Special', 'Veg Manchurian Noodles (Half)', 'वेज मंचूरियन नूडल्स (हाफ)', 60, IMG.noodles),
+          mk('sj_v7', 'food', 'Veg Special', 'Veg Pasta (Full)', 'वेज पास्ता (फुल)', 100, IMG.pasta),
+          mk('sj_v8', 'food', 'Veg Special', 'Veg Pasta (Half)', 'वेज पास्ता (हाफ)', 50, IMG.pasta),
+          mk('sj_v9', 'food', 'Veg Special', 'Veg Manchurian Pasta (Full)', 'वेज मंचूरियन पास्ता (फुल)', 120, IMG.pasta),
+          mk('sj_v10', 'food', 'Veg Special', 'Veg Manchurian Pasta (Half)', 'वेज मंचूरियन पास्ता (हाफ)', 60, IMG.pasta),
+          mk('sj_v11', 'food', 'Veg Special', 'Veg Fry Rice (Full)', 'वेज फ्राई राइस (फुल)', 100, IMG.friedrice),
+          mk('sj_v12', 'food', 'Veg Special', 'Veg Fry Rice (Half)', 'वेज फ्राई राइस (हाफ)', 50, IMG.friedrice),
+          mk('sj_v13', 'food', 'Veg Special', 'Veg Manchurian Rice (Full)', 'वेज मंचूरियन राइस (फुल)', 120, IMG.friedrice),
+          mk('sj_v14', 'food', 'Veg Special', 'Veg Manchurian Rice (Half)', 'वेज मंचूरियन राइस (हाफ)', 60, IMG.friedrice),
+          mk('sj_v15', 'food', 'Veg Special', 'Veg Triple Mix Fry Rice (Full)', 'वेज त्रिपल मिक्स फ्राई राइस (फुल)', 120, IMG.friedrice),
+          mk('sj_v16', 'food', 'Veg Special', 'Veg Triple Mix Fry Rice (Half)', 'वेज त्रिपल मिक्स फ्राई राइस (हाफ)', 60, IMG.friedrice),
+          mk('sj_v17', 'food', 'Veg Special', 'Veg Manchurian (Full)', 'वेज मंचूरियन (फुल)', 100, IMG.manchurian),
+          mk('sj_v18', 'food', 'Veg Special', 'Veg Manchurian (Half)', 'वेज मंचूरियन (हाफ)', 50, IMG.manchurian),
+          mk('sj_v19', 'food', 'Veg Special', 'Veg Manchurian Chilli (Full)', 'वेज मंचूरियन चिल्ली (फुल)', 100, IMG.manchurian),
+          mk('sj_v20', 'food', 'Veg Special', 'Veg Manchurian Chilli (Half)', 'वेज मंचूरियन चिल्ली (हाफ)', 50, IMG.manchurian),
+          mk('sj_v21', 'food', 'Veg Special', 'Veg Maggi Masala (Full)', 'वेज मैगी मसाला (फुल)', 100, IMG.maggi),
+          mk('sj_v22', 'food', 'Veg Special', 'Veg Maggi Masala (Half)', 'वेज मैगी मसाला (हाफ)', 50, IMG.maggi),
+          mk('sj_v23', 'food', 'Veg Special', 'Veg Manchurian Maggi Masala (Full)', 'वेज मंचूरियन मैगी मसाला (फुल)', 120, IMG.maggi),
+          mk('sj_v24', 'food', 'Veg Special', 'Veg Manchurian Maggi Masala (Half)', 'वेज मंचूरियन मैगी मसाला (हाफ)', 60, IMG.maggi),
+          mk('sj_v25', 'food', 'Veg Special', 'Veg Soup', 'वेज सूप', 50, IMG.soup),
+          mk('sj_e1', 'food', 'Egg Special', 'Egg Biryani (2 Egg)', 'अंडा बिरयानी (2 अंडे)', 140, IMG.biryani),
+          mk('sj_e2', 'food', 'Egg Special', 'Egg Biryani (1 Egg)', 'अंडा बिरयानी (1 अंडा)', 70, IMG.biryani),
+          mk('sj_e3', 'food', 'Egg Special', 'Egg Fry Rice (2 Egg)', 'अंडा फ्राई राइस (2 अंडे)', 140, IMG.friedrice),
+          mk('sj_e4', 'food', 'Egg Special', 'Egg Fry Rice (1 Egg)', 'अंडा फ्राई राइस (1 अंडा)', 70, IMG.friedrice),
+          mk('sj_e5', 'food', 'Egg Special', 'Egg Triple Rice Mix (2 Egg)', 'अंडा त्रिपल राइस मिक्स (2 अंडे)', 160, IMG.friedrice),
+          mk('sj_e6', 'food', 'Egg Special', 'Egg Triple Rice Mix (1 Egg)', 'अंडा त्रिपल राइस मिक्स (1 अंडा)', 80, IMG.friedrice),
+          mk('sj_e7', 'food', 'Egg Special', 'Egg Noodles (2 Egg)', 'अंडा नूडल्स (2 अंडे)', 140, IMG.noodles),
+          mk('sj_e8', 'food', 'Egg Special', 'Egg Noodles (1 Egg)', 'अंडा नूडल्स (1 अंडा)', 70, IMG.noodles),
+          mk('sj_e9', 'food', 'Egg Special', 'Egg Pasta (2 Egg)', 'अंडा पास्ता (2 अंडे)', 140, IMG.pasta),
+          mk('sj_e10', 'food', 'Egg Special', 'Egg Pasta (1 Egg)', 'अंडा पास्ता (1 अंडा)', 70, IMG.pasta),
+          mk('sj_e11', 'food', 'Egg Special', 'Egg Maggi Masala (2 Egg)', 'अंडा मैगी मसाला (2 अंडे)', 140, IMG.maggi),
+          mk('sj_e12', 'food', 'Egg Special', 'Egg Maggi Masala (1 Egg)', 'अंडा मैगी मसाला (1 अंडा)', 70, IMG.maggi),
+          mk('sj_e13', 'food', 'Egg Special', 'Egg Curry (2 Egg)', 'अंडा करी (2 अंडे)', 100, IMG.egg),
+          mk('sj_e14', 'food', 'Egg Special', 'Egg Curry (1 Egg)', 'अंडा करी (1 अंडा)', 50, IMG.egg),
+          mk('sj_e15', 'food', 'Egg Special', 'Egg Bhurji Masala (2 Egg)', 'अंडा भुर्जी मसाला (2 अंडे)', 100, IMG.eggAlt),
+          mk('sj_e16', 'food', 'Egg Special', 'Egg Bhurji Masala (1 Egg)', 'अंडा भुर्जी मसाला (1 अंडा)', 50, IMG.eggAlt),
+          mk('sj_e17', 'food', 'Egg Special', 'Egg Poch Masala (2 Egg)', 'अंडा पोच मसाला (2 अंडे)', 100, IMG.egg),
+          mk('sj_e18', 'food', 'Egg Special', 'Egg Poch Masala (1 Egg)', 'अंडा पोच मसाला (1 अंडा)', 50, IMG.egg),
+          mk('sj_e19', 'food', 'Egg Special', 'Egg Omelette (2 Egg)', 'अंडा आमलेट (2 अंडे)', 50, IMG.eggAlt),
+          mk('sj_e20', 'food', 'Egg Special', 'Egg Omelette (1 Egg)', 'अंडा आमलेट (1 अंडा)', 30, IMG.eggAlt),
+          mk('sj_e21', 'food', 'Egg Special', 'Egg Bread Omelette (2 Egg)', 'अंडा ब्रेड आमलेट (2 अंडे)', 70, IMG.sandwich),
+          mk('sj_e22', 'food', 'Egg Special', 'Egg Bread Omelette (1 Egg)', 'अंडा ब्रेड आमलेट (1 अंडा)', 40, IMG.sandwich),
+          mk('sj_e23', 'food', 'Egg Special', 'Egg Bhurji (2 Egg)', 'अंडा भुर्जी (2 अंडे)', 60, IMG.eggAlt),
+          mk('sj_e24', 'food', 'Egg Special', 'Egg Bhurji (1 Egg)', 'अंडा भुर्जी (1 अंडा)', 30, IMG.eggAlt),
+          mk('sj_e25', 'food', 'Egg Special', 'Egg Half Fry (2 Egg)', 'अंडा हाफ फ्राई (2 अंडे)', 50, IMG.egg),
+          mk('sj_e26', 'food', 'Egg Special', 'Egg Half Fry (1 Egg)', 'अंडा हाफ फ्राई (1 अंडा)', 30, IMG.egg),
+          mk('sj_e27', 'food', 'Egg Special', 'Egg Fry (2 Egg)', 'अंडा फ्राई (2 अंडे)', 40, IMG.egg),
+          mk('sj_e28', 'food', 'Egg Special', 'Egg Fry (1 Egg)', 'अंडा फ्राई (1 अंडा)', 20, IMG.egg),
+          mk('sj_e29', 'food', 'Egg Special', 'Egg Keema Masala (2 Egg)', 'अंडा कीमा मसाला (2 अंडे)', 100, IMG.eggAlt),
+          mk('sj_e30', 'food', 'Egg Special', 'Egg Keema Masala (1 Egg)', 'अंडा कीमा मसाला (1 अंडा)', 50, IMG.eggAlt),
+          mk('sj_e31', 'food', 'Egg Special', 'Egg Soup', 'अंडा सूप', 70, IMG.soup),
+          mk('sj_ch1', 'food', 'Chicken Special', 'Chicken Biryani (4 pc)', 'चिकन बिरयानी (4 पीस)', 240, IMG.biryani),
+          mk('sj_ch2', 'food', 'Chicken Special', 'Chicken Biryani (2 pc)', 'चिकन बिरयानी (2 पीस)', 120, IMG.biryani),
+          mk('sj_ch3', 'food', 'Chicken Special', 'Chicken Fry Rice (4 pc)', 'चिकन फ्राई राइस (4 पीस)', 240, IMG.friedrice),
+          mk('sj_ch4', 'food', 'Chicken Special', 'Chicken Fry Rice (2 pc)', 'चिकन फ्राई राइस (2 पीस)', 120, IMG.friedrice),
+          mk('sj_ch5', 'food', 'Chicken Special', 'Chicken Triple Rice Mix (4 pc)', 'चिकन त्रिपल राइस मिक्स (4 पीस)', 280, IMG.friedrice),
+          mk('sj_ch6', 'food', 'Chicken Special', 'Chicken Triple Rice Mix (2 pc)', 'चिकन त्रिपल राइस मिक्स (2 पीस)', 140, IMG.friedrice),
+          mk('sj_ch7', 'food', 'Chicken Special', 'Chicken Noodles (4 pc)', 'चिकन नूडल्स (4 पीस)', 240, IMG.noodles),
+          mk('sj_ch8', 'food', 'Chicken Special', 'Chicken Noodles (2 pc)', 'चिकन नूडल्स (2 पीस)', 120, IMG.noodles),
+          mk('sj_ch9', 'food', 'Chicken Special', 'Chicken Pasta (4 pc)', 'चिकन पास्ता (4 पीस)', 240, IMG.pasta),
+          mk('sj_ch10', 'food', 'Chicken Special', 'Chicken Pasta (2 pc)', 'चिकन पास्ता (2 पीस)', 120, IMG.pasta),
+          mk('sj_ch11', 'food', 'Chicken Special', 'Chicken Maggi Masala (4 pc)', 'चिकन मैगी मसाला (4 पीस)', 240, IMG.maggi),
+          mk('sj_ch12', 'food', 'Chicken Special', 'Chicken Maggi Masala (2 pc)', 'चिकन मैगी मसाला (2 पीस)', 120, IMG.maggi),
+          mk('sj_ch13', 'food', 'Chicken Special', 'Chicken Masala (4 pc)', 'चिकन मसाला (4 पीस)', 200, IMG.chicken),
+          mk('sj_ch14', 'food', 'Chicken Special', 'Chicken Masala (2 pc)', 'चिकन मसाला (2 पीस)', 100, IMG.chicken),
+          mk('sj_ch15', 'food', 'Chicken Special', 'Chicken Lollipop (4 pc)', 'चिकन लॉलीपॉप (4 पीस)', 200, IMG.chickenDishAlt),
+          mk('sj_ch16', 'food', 'Chicken Special', 'Chicken Lollipop (2 pc)', 'चिकन लॉलीपॉप (2 पीस)', 100, IMG.chickenDishAlt),
+          mk('sj_ch17', 'food', 'Chicken Special', 'Chicken Chilli (4 pc)', 'चिकन चिल्ली (4 पीस)', 200, IMG.chicken),
+          mk('sj_ch18', 'food', 'Chicken Special', 'Chicken Chilli (2 pc)', 'चिकन चिल्ली (2 पीस)', 100, IMG.chicken),
+          mk('sj_ch19', 'food', 'Chicken Special', 'Chicken Roast (4 pc)', 'चिकन रोस्ट (4 पीस)', 200, IMG.chickenDishAlt),
+          mk('sj_ch20', 'food', 'Chicken Special', 'Chicken Roast (2 pc)', 'चिकन रोस्ट (2 पीस)', 100, IMG.chickenDishAlt),
+          mk('sj_ch21', 'food', 'Chicken Special', 'Chicken Keema Masala (4 pc)', 'चिकन कीमा मसाला (4 पीस)', 200, IMG.chicken),
+          mk('sj_ch22', 'food', 'Chicken Special', 'Chicken Keema Masala (2 pc)', 'चिकन कीमा मसाला (2 पीस)', 100, IMG.chicken),
+          mk('sj_ch23', 'food', 'Chicken Special', 'Chicken Soup', 'चिकन सूप', 100, IMG.soup)
+        ]
+      },
+      {
+        id: 'honey',
+        categories: ['bakery', 'food'],
+        nameEn: 'Honey Bakery & Fast Food Corner',
+        nameHi: 'हनी बेकरी एंड फास्ट फूड कॉर्नर',
+        subEn: 'Pizza • Burger • Hot Dog • Paneer Roll • Donut • Patties • Pastries • Fresh Cakes',
+        subHi: 'पिज्जा • बर्गर • हॉट डॉग • पनीर रोल • डोनट • पेटीस • पेस्ट्री • ताजा केक',
+        rating: '4.9',
+        time: '15-25 min',
+        badge: 'Bakery & Fast Food',
+        img: IMG.pizza,
+        items: [
+          mk('hn1', 'food', 'Pizza', 'Mini Pizza', 'मिनी पिज्जा', 50, IMG.pizza),
+          mk('hn2', 'food', 'Pizza', 'Mini Paneer Pizza', 'मिनी पनीर पिज्जा', 75, IMG.pizzaAlt),
+          mk('hn3', 'food', 'Pizza', 'Medium Pizza', 'मीडियम पिज्जा', 100, IMG.pizza),
+          mk('hn4', 'food', 'Pizza', 'Medium Pizza Paneer', 'मीडियम पिज्जा पनीर', 150, IMG.pizzaAlt),
+          mk('hn5', 'food', 'Pizza', 'Special Pizza', 'स्पेशल पिज्जा', 200, IMG.pizza),
+          mk('hn6', 'food', 'Pizza', 'Mushroom Pizza', 'मशरूम पिज्जा', 200, IMG.pizzaAlt),
+          mk('hn7', 'food', 'Fast Food', 'Burger', 'बर्गर', 50, IMG.burger),
+          mk('hn8', 'food', 'Fast Food', 'Hot Dog', 'हॉट डॉग', 40, IMG.hotdog),
+          mk('hn9', 'food', 'Fast Food', 'Paneer Roll', 'पनीर रोल', 30, IMG.roll),
+          mk('hn10', 'bakery', 'Fast Food', 'Chocolate Donut', 'चॉकलेट डोनट', 30, IMG.donut),
+          mk('hn11', 'bakery', 'Patties', 'Aloo Patties (Sada)', 'आलू पेटीस (सादा)', 20, IMG.patties),
+          mk('hn12', 'bakery', 'Patties', 'Aloo Patties (Bana ke)', 'आलू पेटीस (बना के)', 25, IMG.patties),
+          mk('hn13', 'bakery', 'Patties', 'Paneer Patties (Sada)', 'पनीर पेटीस (सादा)', 25, IMG.patties),
+          mk('hn14', 'bakery', 'Patties', 'Paneer Patties (Bana ke)', 'पनीर पेटीस (बना के)', 30, IMG.patties),
+          mk('hn15', 'bakery', 'Cakes & Pastry', 'Pineapple Pastry', 'पाईनएप्पल पेस्ट्री', 40, IMG.pastry),
+          mk('hn16', 'bakery', 'Cakes & Pastry', 'Butterscotch Pastry', 'बटर स्कॉच पेस्ट्री', 40, IMG.cake),
+          mk('hn17', 'bakery', 'Cakes & Pastry', 'Black Forest Pastry', 'ब्लैक फारेस्ट पेस्ट्री', 40, IMG.pastry),
+          mk('hn18', 'bakery', 'Cakes & Pastry', 'Chocolate Pastry', 'चॉकलेट पेस्ट्री', 50, IMG.pastry),
+          mk('hn19', 'bakery', 'Cakes & Pastry', 'Fresh Cake (starting)', 'ताजा केक (शुरुआत)', 150, IMG.cake)
+        ]
+      },
+      {
+        id: 'sonanchal',
+        categories: ['bakery', 'food'],
+        nameEn: 'Sonanchal Sweets & Snacks',
+        nameHi: 'सोनांचल स्वीट्स एंड स्नैक्स',
+        subEn: 'Samosa • Namkeen • Saloni • Aloo Vada • Gujhiya • Kalakand • Barfi • Kaju Katli • Ice Cream',
+        subHi: 'समोसा • नमकीन • सलोनी • आलू वड़ा • गुझिया • कलाकंद • बर्फी • काजू कतली • आइसक्रीम',
+        rating: '4.8',
+        time: '15-25 min',
+        badge: 'Famous',
+        img: IMG.sweets,
+        items: [
+          mk('sn1', 'food', 'Nashta & Bakery', 'Famous Samosa', 'फेमस समोसा', 15, IMG.snacks),
+          mk('sn4', 'food', 'Nashta & Bakery', 'Namkeen (Mix)', 'नमकीन (मिक्स)', 40, IMG.snacks),
+          mk('sn5', 'food', 'Nashta & Bakery', 'Saloni', 'सलोनी', 30, IMG.snacks),
+          mk('sn6', 'food', 'Nashta & Bakery', 'Aloo Vada', 'आलू वड़ा', 15, IMG.snacks),
+          mk('sn7', 'food', 'Nashta & Bakery', 'Gujhiya (1 pc)', 'गुझिया (1 पीस)', 25, IMG.sweetsAlt),
+          mk('sn8', 'food', 'Nashta & Bakery', 'Gujhiya (250g)', 'गुझिया (250 ग्राम)', 120, IMG.sweetsAlt),
+          mk('sn2', 'bakery', 'Sweets & Ice Cream', 'Kalakand (1kg)', 'कलाकंद (1 किग्रा)', 450, IMG.sweets),
+          mk('sn9', 'bakery', 'Sweets & Ice Cream', 'Barfi (250g)', 'बर्फी (250 ग्राम)', 120, IMG.sweetsAlt),
+          mk('sn10', 'bakery', 'Sweets & Ice Cream', 'Kaju Katli (250g)', 'काजू कतली (250 ग्राम)', 240, IMG.sweets),
+          mk('sn11', 'bakery', 'Sweets & Ice Cream', 'Bundi Laddu (250g)', 'बूंदी लड्डू (250 ग्राम)', 80, IMG.sweetsAlt),
+          mk('sn12', 'bakery', 'Sweets & Ice Cream', 'Motichur Laddu (250g)', 'मोतीचूर लड्डू (250 ग्राम)', 100, IMG.sweetsAlt),
+          mk('sn3', 'bakery', 'Sweets & Ice Cream', 'Jalebi (250g)', 'जलेबी (250 ग्राम)', 50, IMG.sweets),
+          mk('sn13', 'bakery', 'Sweets & Ice Cream', 'Khowa Jalebi (250g)', 'खोवा जलेबी (250 ग्राम)', 90, IMG.sweets),
+          mk('sn14', 'bakery', 'Sweets & Ice Cream', 'Laung Lata (2 pc)', 'लौंग लता (2 पीस)', 40, IMG.sweetsAlt),
+          mk('sn15', 'bakery', 'Sweets & Ice Cream', 'Rasgulla (2 pc)', 'रसगुल्ला (2 पीस)', 40, IMG.sweets),
+          mk('sn16', 'bakery', 'Sweets & Ice Cream', 'Gulab Jamun (2 pc)', 'गुलाब जामुन (2 पीस)', 40, IMG.sweets),
+          mk('sn17', 'bakery', 'Sweets & Ice Cream', 'Belgian Chocolate Ice Cream', 'बेल्जियन चॉकलेट आइसक्रीम', 60, IMG.icecream),
+          mk('sn18', 'bakery', 'Sweets & Ice Cream', 'Butterscotch Cone', 'बटर स्कॉच कोन', 40, IMG.icecream),
+          mk('sn19', 'bakery', 'Sweets & Ice Cream', 'Matka Kulfi', 'मटका कुल्फी', 50, IMG.icecream),
+          mk('sn20', 'bakery', 'Sweets & Ice Cream', 'Mango Dolly', 'मैंगो डॉली', 30, IMG.icecream),
+          mk('sn21', 'bakery', 'Sweets & Ice Cream', 'Choco Bar', 'चोको बार', 25, IMG.icecream),
+          mk('sn22', 'bakery', 'Sweets & Ice Cream', 'Black Currant Cup', 'ब्लैक करंट कप', 45, IMG.icecream),
+          mk('sn23', 'bakery', 'Sweets & Ice Cream', 'Cookies & Cream Sundae', 'कुकीज एंड क्रीम संडे', 70, IMG.icecream)
+        ]
+      },
+      {
+        id: 'sonu',
+        categories: ['food'],
+        nameEn: 'Sonu ka Dhaba',
+        nameHi: 'सोनू का ढाबा',
+        subEn: 'Strictly Non-Veg: Chicken Curry • Chicken Biryani • Mutton Curry',
+        subHi: 'सिर्फ नॉन-वेज: चिकन करी • चिकन बिरयानी • मटन करी',
+        rating: '4.7',
+        time: '25-35 min',
+        badge: 'Non-Veg Only',
+        img: IMG.chicken,
+        items: [
+          mk('sd1', 'food', 'Non-Veg', 'Chicken Curry', 'चिकन करी', 180, IMG.chicken),
+          mk('sd2', 'food', 'Non-Veg', 'Chicken Biryani', 'चिकन बिरयानी', 160, IMG.biryani),
+          mk('sd3', 'food', 'Non-Veg', 'Mutton Curry', 'मटन करी', 260, IMG.rawMuttonAlt)
+        ]
+      },
+      {
+        id: 'kirana',
+        categories: ['grocery', 'veg_fruits'],
+        nameEn: 'Bansagar Kirana & Fresh Sabzi',
+        nameHi: 'बाणसागर किराना व ताज़ी सब्ज़ी',
+        subEn: 'Fresh Vegetables & Fruits • Atta, Dal, Oil, Sugar • Parchi Upload',
+        subHi: 'ताज़ी सब्ज़ी व फल • आटा, दाल, तेल, चीनी • पर्ची अपलोड',
+        rating: '4.8',
+        time: '15-25 min',
+        badge: 'Grocery & Veg',
+        img: IMG.grocery,
+        items: [
+          mk('vf1', 'veg_fruits', 'Fresh Vegetables', 'Fresh Aloo / Potato (1 kg)', 'ताज़ा आलू (1 किग्रा)', 30, IMG.grocery),
+          mk('vf2', 'veg_fruits', 'Fresh Vegetables', 'Fresh Pyaz / Onion (1 kg)', 'ताज़ा प्याज़ (1 किग्रा)', 35, IMG.grocery),
+          mk('vf3', 'veg_fruits', 'Fresh Vegetables', 'Fresh Tamatar / Tomato (1 kg)', 'ताज़ा टमाटर (1 किग्रा)', 40, IMG.grocery),
+          mk('vf4', 'veg_fruits', 'Fresh Vegetables', 'Gobhi / Cauliflower (1 pc)', 'ताज़ी फूलगोभी (1 नग)', 30, IMG.grocery),
+          mk('vf5', 'veg_fruits', 'Fresh Vegetables', 'Bhindi / Ladyfinger (500g)', 'ताज़ी भिंडी (500 ग्राम)', 30, IMG.grocery),
+          mk('vf6', 'veg_fruits', 'Fresh Vegetables', 'Hari Mirch + Dhaniya Combo', 'हरी मिर्च + धनिया कॉम्बो', 20, IMG.salad),
+          mk('vf7', 'veg_fruits', 'Fresh Vegetables', 'Fresh Sabzi Combo (2.5 kg)', 'ताज़ी सब्ज़ी कॉम्बो (2.5 किग्रा)', 99, IMG.grocery),
+          mk('vf8', 'veg_fruits', 'Fresh Fruits', 'Kela / Banana (1 Dozen)', 'ताज़ा केला (1 दर्जन)', 50, IMG.grocery),
+          mk('vf9', 'veg_fruits', 'Fresh Fruits', 'Seb / Apple (1 kg)', 'ताज़ा सेब (1 किग्रा)', 140, IMG.grocery),
+          mk('vf10', 'veg_fruits', 'Fresh Fruits', 'Papita / Papaya (1 kg)', 'पपीता (1 किग्रा)', 50, IMG.grocery),
+          mk('kr1', 'grocery', 'Kirana / Grocery', 'Aata (5kg)', 'आटा (5 किग्रा)', 210, IMG.kirana),
+          mk('kr2', 'grocery', 'Kirana / Grocery', 'Mustard Oil (1L)', 'सरसों का तेल (1 लीटर)', 155, IMG.kirana),
+          mk('kr3', 'grocery', 'Kirana / Grocery', 'Toor / Arhar Dal (1kg)', 'अरहर दाल (1 किग्रा)', 140, IMG.dal),
+          mk('kr4', 'grocery', 'Kirana / Grocery', 'Sugar (1kg)', 'चीनी (1 किग्रा)', 45, IMG.kirana),
+          mk('kr5', 'grocery', 'Kirana / Grocery', 'Basmati Rice (1kg)', 'बासमती चावल (1 किग्रा)', 90, IMG.rice)
+        ]
+      },
+      {
+        id: 'medical',
+        categories: ['medicine'],
+        nameEn: 'Bansagar Medical Store',
+        nameHi: 'बाणसागर मेडिकल स्टोर',
+        subEn: 'Paracetamol/Dolo • ORS Powder • First Aid Kit • Blood Test Home Collection',
+        subHi: 'पैरासिटामोल/डोलो • ORS पाउडर • फर्स्ट एड किट • घर पर ब्लड टेस्ट',
+        rating: '4.9',
+        time: '15-30 min',
+        badge: 'Medical & Lab',
+        img: IMG.medicine,
+        items: [
+          mk('md1', 'medicine', 'Medical & Lab', 'Paracetamol / Dolo', 'पैरासिटामोल / डोलो', 30, IMG.medicine),
+          mk('md2', 'medicine', 'Medical & Lab', 'ORS Powder', 'ORS पाउडर', 25, IMG.medicine),
+          mk('md3', 'medicine', 'Medical & Lab', 'First Aid Kit', 'फर्स्ट एड किट', 149, IMG.medicine),
+          mk('md4', 'medicine', 'Medical & Lab', 'Blood Test Home Collection', 'ब्लड टेस्ट होम कलेक्शन', 299, IMG.medicine)
+        ]
+      },
+      {
+        id: 'homesvc',
+        categories: ['home_services'],
+        nameEn: 'Bansagar Home Services',
+        nameHi: 'बाणसागर होम सर्विसेज',
+        subEn: 'Electrician • Plumber • Carpenter • Cleaner • POP & False Ceiling',
+        subHi: 'इलेक्ट्रिशियन • प्लंबर • कारपेंटर • क्लीनर • POP व फॉल सीलिंग',
+        rating: '4.8',
+        time: '30-45 min',
+        badge: 'Home Service',
+        img: IMG.electrician,
+        items: [
+          mk('hs1', 'home_services', 'Electrician Visit', 'Electrician Visit (Checkup & Fitting)', 'इलेक्ट्रिशियन विज़िट (चेकअप व फिटिंग)', 149, IMG.electrician),
+          mk('hs2', 'home_services', 'Plumber Visit', 'Plumber Visit (Leakage & Fitting)', 'प्लंबर विज़िट (लीकेज व फिटिंग)', 149, IMG.home),
+          mk('hs3', 'home_services', 'Carpenter Visit', 'Carpenter Visit (Door, Lock & Furniture)', 'कारपेंटर विज़िट (दरवाजा व फर्नीचर)', 199, IMG.repair),
+          mk('hs4', 'home_services', 'Cleaner Visit', 'Cleaner Visit (Home / Kitchen / Bath)', 'क्लीनर विज़िट (घर / किचन / बाथरूम सफाई)', 299, IMG.home),
+          mk('hs5', 'home_services', 'POP & False Ceiling', 'POP & False Ceiling (Site Visit & Estimate)', 'POP व फॉल सीलिंग (साइट विज़िट व एस्टीमेट)', 199, IMG.decor)
+        ]
+      },
+      {
+        id: 'freshmeat',
+        categories: ['meat_fish'],
+        nameEn: 'Bansagar Fresh Meat & Fish',
+        nameHi: 'बाणसागर फ्रेश मीट एंड फिश',
+        subEn: 'Fresh Whole Items • Clean Washed • Min Chicken/Fish 1kg • Eggs 1 Crate (30 pc)',
+        subHi: 'ताज़ा व साफ़ धुला हुआ • चिकन/मछली मिनिमम 1 किग्रा • अंडा 1 कैरेट (30 पीस)',
+        rating: '4.9',
+        time: '20-30 min',
+        badge: 'Non-Veg • Fresh & Clean',
+        img: IMG.rawChicken,
+        items: [
+          mk('mf1', 'meat_fish', 'Clean Washed • Min Order 1 kg', 'Fresh Chicken Meat (1 kg - Min Order)', 'ताज़ा चिकन मीट (1 किग्रा - मिनिमम)', 220, IMG.rawChickenAlt),
+          mk('mf3', 'meat_fish', 'Clean Washed • Ready to Cook', 'Fresh Mutton (1 kg)', 'ताज़ा मटन (1 किग्रा)', 700, IMG.rawMutton),
+          mk('mf4', 'meat_fish', 'Clean Washed • Ready to Cook', 'Fresh Mutton (500g)', 'ताज़ा मटन (500 ग्राम)', 350, IMG.rawMuttonAlt),
+          mk('mf5', 'meat_fish', 'Clean Washed • Min Order 1 kg', 'Fresh Fish Pieces (1 kg - Min Order)', 'ताज़ी मछली पीस (1 किग्रा - मिनिमम)', 250, IMG.rawFish),
+          mk('mf7', 'meat_fish', 'Fresh Farm Eggs • Min Order 30 pc', 'Fresh Eggs (1 Crate / 30 pc - Min Order)', 'ताज़ा अंडा (1 कैरेट / 30 पीस - मिनिमम)', 250, IMG.rawEggs)
+        ]
+      },
+      {
+        id: 'electronics',
+        categories: ['electronics'],
+        nameEn: 'Bansagar Electronics & Gadgets',
+        nameHi: 'बाणसागर इलेक्ट्रॉनिक्स व गैजेट्स',
+        subEn: 'Home Appliance • Chargers • Earbuds • Power Bank • Mobile Accessories',
+        subHi: 'होम अप्लायंस • चार्जर • ईयरबड्स • पावर बैंक • मोबाइल एक्सेसरीज़',
+        rating: '4.8',
+        time: '25-40 min',
+        badge: 'Electronics',
+        img: IMG.earbuds,
+        items: [
+          mk('el1', 'electronics', 'Home Appliance', 'Electric Kettle (1.5L)', 'इलेक्ट्रिक केटल (1.5 लीटर)', 599, IMG.appliance),
+          mk('el2', 'electronics', 'Home Appliance', 'Steam Iron (1200W)', 'स्टीम आयरन (1200W)', 699, IMG.electronics),
+          mk('el3', 'electronics', 'Home Appliance', 'Induction Cooktop', 'इंडक्शन कुकटॉप', 1799, IMG.appliance),
+          mk('el4', 'electronics', 'Home Appliance', 'Mixer Grinder (3 Jar)', 'मिक्सर ग्राइंडर (3 जार)', 1699, IMG.electronics),
+          mk('el5', 'electronics', 'Home Appliance', 'High-Speed Table Fan', 'हाई-स्पीड टेबल फैन', 1499, IMG.appliance),
+          mk('el6', 'electronics', 'Gadget & Mobile Accessories', 'Fast Charger & Type-C Cable', 'फास्ट चार्जर व टाइप-C केबल', 299, IMG.gadget),
+          mk('el7', 'electronics', 'Gadget & Mobile Accessories', 'Wireless Bluetooth Earbuds', 'वायरलेस ब्लूटूथ ईयरबड्स', 799, IMG.earbuds),
+          mk('el8', 'electronics', 'Gadget & Mobile Accessories', 'Power Bank (10000mAh)', 'पावर बैंक (10000mAh)', 899, IMG.gadget),
+          mk('el9', 'electronics', 'Gadget & Mobile Accessories', 'Mobile Back Cover & Tempered Glass', 'मोबाइल कवर व टेम्पर्ड ग्लास', 149, IMG.phone),
+          mk('el10', 'electronics', 'Gadget & Mobile Accessories', 'Bluetooth Mini Speaker', 'ब्लूटूथ मिनी स्पीकर', 649, IMG.headphones)
+        ]
+      },
+      {
+        id: 'gifts_decor',
+        categories: ['gifts_toys', 'home_decor'],
+        nameEn: 'Bansagar Gifts, Toys & Decor',
+        nameHi: 'बाणसागर गिफ्ट्स, टॉयज़ व डेकोर',
+        subEn: 'Gifts & Toys • Interior Improvement • Indoor & Lucky Plants',
+        subHi: 'गिफ्ट्स व टॉयज़ • इंटीरियर इम्प्रूवमेंट • इनडोर व लकी प्लांट्स',
+        rating: '4.8',
+        time: '25-40 min',
+        badge: 'Gifts & Decor',
+        img: IMG.modernDecor,
+        items: [
+          mk('gt1', 'gifts_toys', 'Gifts & Toys', 'Cute Teddy Bear Soft Toy', 'टेडी बियर सॉफ्ट टॉय', 299, IMG.toy),
+          mk('gt2', 'gifts_toys', 'Gifts & Toys', 'Kids Remote Control Car', 'रिमोट कंट्रोल कार', 449, IMG.toy),
+          mk('gt3', 'gifts_toys', 'Gifts & Toys', 'Birthday Gift Hamper Box', 'बर्थडे गिफ्ट हैम्पर बॉक्स', 349, IMG.gift),
+          mk('gt4', 'gifts_toys', 'Gifts & Toys', 'Decorative Photo Frame & Showpiece', 'फोटो फ्रेम व शोपीस', 249, IMG.gift),
+          mk('gt5', 'gifts_toys', 'Gifts & Toys', 'Kids Building Blocks Set', 'बच्चों का बिल्डिंग ब्लॉक सेट', 199, IMG.toy),
+          mk('hd1', 'home_decor', 'Interior Improvement', 'Decorative LED Wall Light', 'डेकोरेटिव LED वॉल लाइट', 399, IMG.wallLight),
+          mk('hd2', 'home_decor', 'Interior Improvement', '3D Wallpaper / Sticker Roll', '3D वॉलपेपर / स्टिकर रोल', 299, IMG.decor),
+          mk('hd3', 'home_decor', 'Interior Improvement', 'Modern Wall Clock', 'मॉडर्न वॉल क्लॉक', 499, IMG.modernDecor),
+          mk('hd4', 'home_decor', 'Interior Improvement', 'Designer Cushion Cover Set', 'डिजाइनर कुशन कवर सेट', 449, IMG.modernDecor),
+          mk('hd5', 'home_decor', 'Plants', 'Money Plant with Ceramic Pot', 'मनी प्लांट (गमले सहित)', 199, IMG.plant),
+          mk('hd6', 'home_decor', 'Plants', 'Snake Plant (Air Purifier)', 'स्नेक प्लांट (एयर प्यूरीफायर)', 249, IMG.indoorPlant),
+          mk('hd7', 'home_decor', 'Plants', 'Lucky Bamboo Plant', 'लकी बैम्बू प्लांट', 220, IMG.greenPlant),
+          mk('hd8', 'home_decor', 'Plants', 'Artificial Decorative Plant', 'आर्टिफिशियल डेकोरेटिव प्लांट', 179, IMG.plant)
+        ]
+      },
+      {
+        id: 'service_center',
+        categories: ['service_center'],
+        nameEn: 'Bansagar Service Center',
+        nameHi: 'बाणसागर सर्विस सेंटर',
+        subEn: 'LED TV • Mobile • Induction • Mixer • Washing Machine • AC • Fridge • Fan/Cooler',
+        subHi: 'LED TV • मोबाइल • इंडक्शन • मिक्सर • वाशिंग मशीन • AC • फ्रिज • फैन/कूलर रिपेयर',
+        rating: '4.9',
+        time: '30-60 min',
+        badge: 'Repair Center',
+        img: IMG.repair,
+        items: [
+          mk('sc1', 'service_center', 'LED TV Repair', 'LED TV Repair (Checkup & Service)', 'LED TV रिपेयर (चेकअप व सर्विस)', 199, IMG.repair),
+          mk('sc2', 'service_center', 'Mobile Repair', 'Mobile Repair (Screen / Battery / Port)', 'मोबाइल रिपेयर (स्क्रीन / बैटरी / चार्जिंग)', 99, IMG.phone),
+          mk('sc3', 'service_center', 'Induction Cooktop Repair', 'Induction Cooktop Repair (Checkup)', 'इंडक्शन कुकटॉप रिपेयर (चेकअप)', 149, IMG.powerSvc),
+          mk('sc4', 'service_center', 'Mixer Grinder & Juicer Repair', 'Mixer Grinder & Juicer Repair', 'मिक्सर ग्राइंडर व जूसर रिपेयर', 129, IMG.repair),
+          mk('sc5', 'service_center', 'Washing Machine Repair', 'Washing Machine Repair & Service', 'वाशिंग मशीन रिपेयर व सर्विस', 199, IMG.appliance),
+          mk('sc6', 'service_center', 'Air Conditioner Repair', 'Air Conditioner (AC) Repair & Service', 'एयर कंडीशनर (AC) रिपेयर व सर्विस', 299, IMG.electrician),
+          mk('sc7', 'service_center', 'Fridge & Freezer Repair', 'Fridge & Freezer Repair (Checkup)', 'फ्रिज व फ्रीज़र रिपेयर (चेकअप)', 199, IMG.appliance),
+          mk('sc8', 'service_center', 'Fan & Water Cooler Repair', 'Fan & Water Cooler Repair (Motor / Pump)', 'फैन व वाटर कूलर रिपेयर (मोटर / पंप)', 149, IMG.powerSvc)
+        ]
+      }
+    ];
+
+    const CATEGORY_META = {
+      veg_fruits: { enTitle: 'Fresh Vegetables & Fruits', hiTitle: 'ताज़ी सब्ज़ियाँ व फल', enSub: 'Daily fresh common vegetables & seasonal fruits', hiSub: 'रोज़ाना ताज़ी सब्ज़ियाँ और मौसमी फल' },
+      meat_fish: { enTitle: 'Chicken, Meat, Fish & Eggs', hiTitle: 'चिकन, मीट, मछली व अंडा', enSub: 'Min order: Chicken/Fish 1 kg • Eggs 1 Crate (30 pc) — clean washed & fresh', hiSub: 'मिनिमम ऑर्डर: चिकन/मछली 1 किग्रा • अंडा 1 कैरेट (30 पीस)' },
+      food: { enTitle: 'Food & Biryani Items', hiTitle: 'खाना व बिरयानी आइटम्स', enSub: 'All dishes from Bittu ki Kutiya, Sanju Ki Haveli, Sonu ka Dhaba & more', hiSub: 'बिट्टू की कुटिया, संजू की हवेली व अन्य से सीधे ऑर्डर करें' },
+      biryani_thali: { enTitle: 'Biryani & Thali', hiTitle: 'बिरयानी व थाली', enSub: 'Biryani, Rice, Dal, Roti & Parathas from local kitchens', hiSub: 'बिरयानी, राइस, दाल, रोटी व पराठे' },
+      chinese: { enTitle: 'Chinese & Noodles', hiTitle: 'चाइनीज व नूडल्स', enSub: 'Chowmein, Manchurian, Hakka Noodles, Pasta & Maggi', hiSub: 'चाउमीन, मंचूरियन, नूडल्स, पास्ता व मैगी' },
+      paneer_sabji: { enTitle: 'Paneer & Sabji', hiTitle: 'पनीर व सब्जियां', enSub: 'Paneer, Kaju Khazana & Veg Curries from Bittu ki Kutiya', hiSub: 'बिट्टू की कुटिया से पनीर व काजू खजाना' },
+      egg_chicken: { enTitle: 'Egg & Chicken', hiTitle: 'एग व चिकन स्पेशल', enSub: 'Sanju Ki Haveli & Sonu ka Dhaba non-veg specials', hiSub: 'संजू की हवेली व सोनू का ढाबा नॉन-वेज' },
+      pizza_fastfood: { enTitle: 'Pizza & Fast Food', hiTitle: 'पिज्जा व फास्ट फूड', enSub: 'Honey Bakery & Fast Food Corner pizzas, burgers & rolls', hiSub: 'हनी बेकरी से पिज्जा, बर्गर व रोल' },
+      cake_pastry: { enTitle: 'Cake & Pastry', hiTitle: 'केक व पेस्ट्री', enSub: 'Fresh Cakes starting ₹150 & delicious Pastries only', hiSub: 'ताजा केक व पेस्ट्री (सिर्फ केक व पेस्ट्री)' },
+      nashta_bakery: { enTitle: 'Nashta & Bakery', hiTitle: 'नाश्ता व बेकरी', enSub: 'Namkeen, Saloni, Samosa, Aloo Vada, Gujhiya, Patties & Bakery items', hiSub: 'नमकीन, सलोनी, समोसा, आलू वड़ा, गुझिया, पेटीस व बेकरी आइटम्स' },
+      sweets_icecream: { enTitle: 'Sweets & Ice Cream', hiTitle: 'मिठाई व आइसक्रीम', enSub: 'Kalakand, Barfi, Kaju Katli, Laddu, Jalebi, Rasgulla, Gulab Jamun & Trending Ice Creams', hiSub: 'कलाकंद, बर्फी, काजू कतली, लड्डू, जलेबी, रसगुल्ला, गुलाब जामुन व आइसक्रीम' },
+      ice_cream: { enTitle: 'Ice Cream Store', hiTitle: 'आइसक्रीम स्टोर', enSub: 'Trending cones, kulfi, sundaes & chilled ice creams', hiSub: 'ट्रेंडिंग कोन, कुल्फी, संडे व ठंडी आइसक्रीम' },
+      grocery: { enTitle: 'Grocery & Daily Needs', hiTitle: 'किराना व ताज़ी सब्ज़ियाँ', enSub: 'Daily ration & fresh sabzi from Bansagar Kirana', hiSub: 'बाणसागर किराना से ताज़ा राशन व सब्ज़ी' },
+      bakery: { enTitle: 'Bakery & Sweets Items', hiTitle: 'बेकरी व मिठाई आइटम्स', enSub: 'Honey Bakery & Fast Food, Sonanchal Sweets & more', hiSub: 'हनी बेकरी एंड फास्ट फूड व सोनांचल स्वीट्स' },
+      medicine: { enTitle: 'Medicines & Home Lab Tests', hiTitle: 'दवाइयाँ व होम ब्लड टेस्ट', enSub: 'Bansagar Medical Store — doorstep delivery', hiSub: 'बाणसागर मेडिकल स्टोर से घर पर डिलीवरी' },
+      electronics: {
+        enTitle: 'Electronics',
+        hiTitle: 'इलेक्ट्रॉनिक्स',
+        enSub: 'Home Appliance & Gadget & Mobile Accessories',
+        hiSub: 'होम अप्लायंस व गैजेट एवं मोबाइल एक्सेसरीज़',
+        subs: ['Home Appliance', 'Gadget & Mobile Accessories']
+      },
+      gifts_toys: {
+        enTitle: 'Gifts & Toys',
+        hiTitle: 'गिफ्ट्स व टॉयज़',
+        enSub: 'Soft toys, RC cars, gift hampers & showpieces',
+        hiSub: 'टॉयज़, गिफ्ट हैम्पर, फोटो फ्रेम व शोपीस'
+      },
+      home_decor: {
+        enTitle: 'Home Decor',
+        hiTitle: 'होम डेकोर',
+        enSub: 'Interior Improvement & Indoor Plants',
+        hiSub: 'इंटीरियर इम्प्रूवमेंट व प्लांट्स',
+        subs: ['Interior Improvement', 'Plants']
+      },
+      service_center: {
+        enTitle: 'Service Center',
+        hiTitle: 'सर्विस सेंटर (रिपेयर)',
+        enSub: 'Book technician checkup & repair at doorstep',
+        hiSub: 'LED TV, मोबाइल, AC, फ्रिज, वाशिंग मशीन, कूलर व अन्य रिपेयर',
+        subs: [
+          'LED TV Repair',
+          'Mobile Repair',
+          'Induction Cooktop Repair',
+          'Mixer Grinder & Juicer Repair',
+          'Washing Machine Repair',
+          'Air Conditioner Repair',
+          'Fridge & Freezer Repair',
+          'Fan & Water Cooler Repair'
+        ]
+      },
+      home_services: {
+        enTitle: 'Home Service',
+        hiTitle: 'होम सर्विस',
+        enSub: 'Electrician, Plumber, Carpenter, Cleaner & POP Ceiling',
+        hiSub: 'इलेक्ट्रिशियन, प्लंबर, कारपेंटर, क्लीनर व POP फॉल सीलिंग',
+        subs: [
+          'Electrician Visit',
+          'Plumber Visit',
+          'Carpenter Visit',
+          'Cleaner Visit',
+          'POP & False Ceiling'
+        ]
+      }
+    };
+
+    const SLIDE_TEXT = {
+      en: {
+        s1Badge: 'Daily Needs', s1Title: 'Fresh Grocery & Vegetables', s1Sub: 'Ration, fresh sabzi & essentials delivered home',
+        s2Badge: 'Book Ride', s2Title: 'Bike, Auto, E-Rickshaw & Car', s2Sub: 'Tap to book local rides & outstation car',
+        s3Badge: 'Hot Meals', s3Title: 'Food & Biryani', s3Sub: 'Bittu ki Kutiya, Sanju Ki Haveli & more',
+        s4Badge: 'Healthcare', s4Title: 'Medicines & Blood Test Lab', s4Sub: 'Doorstep medicine delivery & home lab tests',
+        s5Badge: 'Doorstep Help', s5Title: 'Home Services', s5Sub: 'Electrician, Plumber & AC/Cooler Repair'
+      },
+      hi: {
+        s1Badge: 'रोज़मर्रा का सामान', s1Title: 'ताज़ा किराना और सब्ज़ियाँ', s1Sub: 'राशन, ताज़ी सब्ज़ी व ज़रूरी सामान घर पहुँचे',
+        s2Badge: 'राइड बुकिंग', s2Title: 'बाइक, ऑटो, ई-रिक्शा और कार', s2Sub: 'लोकल सवारी और आउटस्टेशन कार बुक करें',
+        s3Badge: 'गरमा-गरम खाना', s3Title: 'ताज़ा खाना और बिरयानी', s3Sub: 'बिट्टू की कुटिया, संजू की हवेली व अन्य से',
+        s4Badge: 'स्वास्थ्य सेवा', s4Title: 'दवाइयाँ और ब्लड टेस्ट लैब', s4Sub: 'घर बैठे दवा डिलीवरी व ब्लड सैंपल कलेक्शन',
+        s5Badge: 'घर पर मदद', s5Title: 'होम सर्विस', s5Sub: 'इलेक्ट्रिशियन, प्लंबर और AC/कूलर रिपेयर'
+      }
+    };
+
+    let currentSlide = 0;
+    const totalSlides = 5;
+    let slideTimer = null;
+    let touchStartX = 0;
+
+    function goToSlide(index) {
+      currentSlide = (index + totalSlides) % totalSlides;
+      const track = document.getElementById('heroSlidesTrack');
+      if (track) track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      document.querySelectorAll('.hero-dot').forEach((dot, i) => {
+        dot.className = i === currentSlide
+          ? 'hero-dot h-1.5 w-5 rounded-full bg-grabYellow transition-all'
+          : 'hero-dot h-1.5 w-1.5 rounded-full bg-white/60 transition-all';
       });
     }
-  } catch (e) {}
-}
+    function startSlideshow() {
+      stopSlideshow();
+      slideTimer = setInterval(() => goToSlide(currentSlide + 1), 3500);
+    }
+    function stopSlideshow() {
+      if (slideTimer) { clearInterval(slideTimer); slideTimer = null; }
+    }
+    function initSlideshowEvents() {
+      const c = document.getElementById('heroCarousel');
+      if (!c) return;
+      c.addEventListener('mouseenter', stopSlideshow);
+      c.addEventListener('mouseleave', startSlideshow);
+      c.addEventListener('touchstart', (e) => { stopSlideshow(); touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      c.addEventListener('touchend', (e) => {
+        const diff = touchStartX - e.changedTouches[0].screenX;
+        if (Math.abs(diff) > 40) goToSlide(diff > 0 ? currentSlide + 1 : currentSlide - 1);
+        startSlideshow();
+      }, { passive: true });
+      startSlideshow();
+    }
 
-/* Language dictionary */
-var UI_TEXT = {
-  en: {
-    brandSub: 'Fast Local Delivery',
-    searchPh: 'Search paneer, samosa, aloo, TV repair...',
-    qaRide: 'Book Ride', qaParchi: 'Parchi List', qaMed: 'Med & Lab', qaRepair: 'Repair',
-    catFood: 'Food & Restaurants', catGrocery: 'Grocery & Kitchen', catHouse: 'Household Essentials',
-    parchiT: 'Need Kirana Fast? Send Parchi!', parchiS: 'Type list or call directly • 9 AM – 10 PM',
-    parchiBtn: 'List', callBtn: 'Call',
-    partnersH: 'Popular Partners', openLbl: 'Open',
-    footerAreas: 'Deolond (₹19) • Chachai, Bakeli, Kaithaha (₹29)',
-    footerOffer: '1st Order FREE Delivery • ₹200+ Food FREE Delivery',
-    footerHours: 'Open Daily: 9:00 AM – 10:00 PM',
-    navHome: 'Home', navServices: 'Services', navRide: 'Ride ↗', navSaved: 'Saved', navCart: 'Cart',
-    viewCart: 'View Cart →', add: 'ADD', more: '...more', less: 'less',
-    reordered: 'Highly reordered', outOfStock: 'Out of stock',
-    all: 'All', items: 'items', menu: 'Menu',
-    cartTitle: 'Your Cart & Checkout', savedTitle: 'Saved Items',
-    rideTitle: 'Book a Ride', rideSub: 'Bike • Auto • Car in Bansagar',
-    rideBtn: 'Confirm Ride Booking',
-    parchiTitle: 'Send Parchi / Item List', parchiSend: 'Send List on WhatsApp',
-    noItems: 'No items found here yet.',
-    emptyCart: 'Your cart is empty. Add food, grocery or services to order!',
-    emptySaved: 'Tap the bookmark icon on any item to save it here.',
-    placeOrder: 'Place Order', subtotal: 'Item Total', delivery: 'Delivery Fee',
-    free: 'FREE', grandTotal: 'To Pay', firstOrdLbl: 'This is my 1st order (FREE delivery)',
-    firstOrdApplied: '1st Order Free!', foodFreeApplied: '₹200+ Food Free!',
-    minMeatNote: 'Min. 1 kg order for fresh chicken, mutton & fish.'
-  },
-  hi: {
-    brandSub: 'तेज़ लोकल डिलीवरी',
-    searchPh: 'पनीर, समोसा, आलू, टीवी रिपेयर खोजें...',
-    qaRide: 'राइड बुक', qaParchi: 'पर्ची लिस्ट', qaMed: 'दवा / लैब', qaRepair: 'रिपेयर',
-    catFood: 'खाना और रेस्टोरेंट', catGrocery: 'किराना और सब्ज़ी', catHouse: 'घरेलू ज़रूरतें और सर्विस',
-    parchiT: 'जल्दी किराना चाहिए? पर्ची भेजें!', parchiS: 'लिस्ट लिखें या सीधे कॉल करें • सुबह 9 – रात 10',
-    parchiBtn: 'लिस्ट', callBtn: 'कॉल',
-    partnersH: 'हमारे पार्टनर्स', openLbl: 'खुले हैं',
-    footerAreas: 'देवलोंद (₹19) • चचाई, बकेली, कैथाहा (₹29)',
-    footerOffer: 'पहले ऑर्डर पर FREE डिलीवरी • ₹200+ खाने पर FREE',
-    footerHours: 'रोज़ाना खुला: सुबह 9:00 – रात 10:00',
-    navHome: 'होम', navServices: 'सर्विस', navRide: 'राइड ↗', navSaved: 'सेव्ड', navCart: 'कार्ट',
-    viewCart: 'कार्ट देखें →', add: 'जोड़ें', more: '...और', less: 'कम',
-    reordered: 'काफ़ी पसंद किया गया', outOfStock: 'स्टॉक ख़त्म',
-    all: 'सभी', items: 'आइटम', menu: 'मेनू',
-    cartTitle: 'आपका कार्ट और ऑर्डर', savedTitle: 'सेव किए गए आइटम',
-    rideTitle: 'राइड बुक करें', rideSub: 'बाइक • ऑटो • कार (बाणसागर)',
-    rideBtn: 'राइड बुकिंग कन्फर्म करें',
-    parchiTitle: 'पर्ची / सामान लिस्ट भेजें', parchiSend: 'WhatsApp पर लिस्ट भेजें',
-    noItems: 'यहाँ अभी कोई आइटम नहीं मिला।',
-    emptyCart: 'आपका कार्ट खाली है। खाना, किराना या सर्विस जोड़ें!',
-    emptySaved: 'किसी भी आइटम पर बुकमार्क दबाकर यहाँ सेव करें।',
-    placeOrder: 'ऑर्डर करें', subtotal: 'कुल सामान', delivery: 'डिलीवरी चार्ज',
-    free: 'मुफ़्त', grandTotal: 'कुल देय राशि', firstOrdLbl: 'यह मेरा पहला ऑर्डर है (FREE डिलीवरी)',
-    firstOrdApplied: 'पहला ऑर्डर FREE!', foodFreeApplied: '₹200+ फूड FREE!',
-    minMeatNote: 'ताज़ा चिकन, मटन और मछली में कम से कम 1 kg ऑर्डर करें।'
-  }
-};
-function t(k) { return (UI_TEXT[lang] && UI_TEXT[lang][k]) || UI_TEXT.en[k] || k; }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
 
-/* Hero Slides */
-var HERO_SLIDES = [
-  { bg: 'from-neutral-900 to-neutral-800', badgeEn: 'LAUNCH OFFER', badgeHi: 'लॉन्च ऑफ़र', titleEn: 'FREE Delivery on 1st Order!', titleHi: 'पहले ऑर्डर पर FREE डिलीवरी!', subEn: '₹200+ Food orders also FREE • 9 AM – 10 PM', subHi: '₹200+ खाने पर भी FREE डिलीवरी • 9 AM – 10 PM', em: '🛵', action: function() { scrollToSection('secFood'); } },
-  { bg: 'from-[#0E801E] to-[#15803D]', badgeEn: 'ALL 8 EATERIES', badgeHi: '8 बेस्ट रेस्टोरेंट', titleEn: 'Hot Food & Fresh Sweets', titleHi: 'गरमा-गरम खाना और मिठाइयाँ', subEn: 'Bittu, Sanju, Sonanchal, Honey, Sonu & more', subHi: 'बिट्टू, संजू, सोनांचल, हनी, सोनू का ढाबा', em: '🍛', action: function() { scrollToSection('secPartners'); } },
-  { bg: 'from-[#D97706] to-[#B45309]', badgeEn: 'RIDE BOOKING', badgeHi: 'राइड बुकिंग', titleEn: 'Book Bike, Auto or Car', titleHi: 'बाइक, ऑटो या कार बुक करें', subEn: 'Fast pickup across Deolond, Chachai & Bakeli', subHi: 'देवलोंद, चचाई और बकेली में तुरंत पिकअप', em: '🛺', action: function() { openRideModal(); } },
-  { bg: 'from-[#1D4ED8] to-[#1E3A8A]', badgeEn: 'DSP SERVICE CENTER', badgeHi: 'DSP सर्विस सेंटर', titleEn: 'LED TV, Mobile, AC & Home Repair', titleHi: 'LED टीवी, मोबाइल, AC और होम सर्विस', subEn: 'Electrician, Plumber, Carpenter & POP Visits', subHi: 'इलेक्ट्रीशियन, प्लंबर, कारपेंटर और POP विज़िट', em: '📺', action: function() { openCategoryModal('service_center'); } }
-];
+    function setLang(lang) {
+      currentLang = lang;
+      const t = UI_TEXT[lang];
+      const st = SLIDE_TEXT[lang];
+      document.getElementById('langEnBtn').className = lang === 'en' ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-grabBlack text-white transition' : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold text-grabBlack transition';
+      document.getElementById('langHiBtn').className = lang === 'hi' ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-grabBlack text-white transition' : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold text-grabBlack transition';
+      document.getElementById('taglineText').textContent = t.tagline;
+      const catFoodEl = document.getElementById('catHeadFood');
+      const catGroceryEl = document.getElementById('catHeadGrocery');
+      const catHouseholdEl = document.getElementById('catHeadHousehold');
+      if (catFoodEl) catFoodEl.textContent = t.catFood;
+      if (catGroceryEl) catGroceryEl.textContent = t.catGrocery;
+      if (catHouseholdEl) catHouseholdEl.textContent = t.catHousehold;
+      document.getElementById('partnersTitle').textContent = t.partners;
+      document.getElementById('viewCartLabel').textContent = t.viewCart;
+      document.getElementById('freeDelNoteBar').textContent = t.freeDel;
+      document.getElementById('navHome').textContent = t.navHome;
+      document.getElementById('navServices').textContent = t.navServices;
+      document.getElementById('navPartners').textContent = t.navPartners;
+      document.getElementById('navCart').textContent = t.navCart;
+      document.getElementById('searchInput').placeholder = t.searchPh;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.querySelectorAll('[data-slide-i18n]').forEach(el => {
+        const key = el.getAttribute('data-slide-i18n');
+        if (st[key]) el.textContent = st[key];
+      });
+      renderPartners();
+      if (activePartnerId) renderMenuItems(activePartnerId);
+      if (activeCategoryKey) renderCategoryItems(activeCategoryKey);
+      const q = document.getElementById('searchInput').value;
+      if (q) handleSearch(q);
+    }
 
-/* Categories */
-var CATEGORY_META = {
-  food_veg: { group: 'food', nameEn: 'Meals & Thali', nameHi: 'खाना व थाली', subEn: 'Parathe, Paneer & Ghar jaisa khana', subHi: 'पराठे, पनीर और घर जैसा खाना', em: '🍛', bg: ['#FEF3C7', '#FDE68A'], subs: [] },
-  sweets_snacks: { group: 'food', nameEn: 'Samosa & Sweets', nameHi: 'समोसा व मिठाई', subEn: 'Kalakand, Rasgulla, Namkeen & Chai', subHi: 'कलाकंद, रसगुल्ला, नमकीन और चाय', em: '🥟', bg: ['#FFEDD5', '#FED7AA'], subs: [] },
-  bakery_fastfood: { group: 'food', nameEn: 'Bakery & Fastfood', nameHi: 'बेकरी व फास्टफूड', subEn: 'Pizza, Burger, Cake & Ice Cream', subHi: 'पिज़्ज़ा, बर्गर, केक और आइसक्रीम', em: '🍕', bg: ['#FCE7F3', '#FBCFE8'], subs: [] },
-  non_veg: { group: 'food', nameEn: 'Non-Veg Food', nameHi: 'नॉन-वेज खाना', subEn: 'Chicken, Mutton, Fish & Egg Curry', subHi: 'चिकन, मटन, मछली और अंडा करी', em: '🍗', bg: ['#FEE2E2', '#FECACA'], isNonVeg: true, subs: [] },
-  vegetables_fruits: { group: 'grocery', nameEn: 'Fruits & Sabzi', nameHi: 'फल व सब्ज़ी', subEn: 'Fresh farm vegetables & seasonal fruits', subHi: 'ताज़ी सब्ज़ियाँ और मौसमी फल', em: '🥔', bg: ['#DCFCE7', '#BBF7D0'], subs: [] },
-  grocery_staples: { group: 'grocery', nameEn: 'Atta, Dal & Oil', nameHi: 'आटा, दाल, तेल', subEn: 'Daily kirana essentials', subHi: 'रोज़मर्रा का किराना सामान', em: '🌾', bg: ['#FEF9C3', '#FDE047'], subs: [] },
-  dairy_eggs: { group: 'grocery', nameEn: 'Dairy & Eggs', nameHi: 'दूध व अंडे', subEn: 'Fresh milk, butter & farm eggs', subHi: 'ताज़ा दूध, मक्खन और अंडे', em: '🥛', bg: ['#E0F2FE', '#BAE6FD'], subs: [] },
-  meat_fish: { group: 'grocery', nameEn: 'Fresh Meat & Fish', nameHi: 'कच्चा मीट व मछली', subEn: 'Min. 1 kg order • Ready to cook', subHi: 'न्यूनतम 1 kg ऑर्डर • ताज़ा कट', em: '🥩', bg: ['#FEE2E2', '#FCA5A5'], isNonVeg: true, noticeEn: 'Minimum 1 kg order for chicken, mutton & fish.', noticeHi: 'चिकन, मटन व मछली के लिए कम से कम 1 kg ऑर्डर करें।', subs: [] },
-  electronics: {
-    group: 'household', nameEn: 'Electronics', nameHi: 'इलेक्ट्रॉनिक्स',
-    subEn: 'Home Appliances, Gadgets & Accessories', subHi: 'होम अप्लायंस और मोबाइल एक्सेसरीज़',
-    em: '🔌', bg: ['#E0E7FF', '#C7D2FE'],
-    subs: [
-      { id: 'Home Appliance', hi: 'होम अप्लायंस' },
-      { id: 'Gadget & Mobile Accessories', hi: 'गैजेट व मोबाइल एक्सेसरीज़' }
-    ]
-  },
-  gifts_toys: {
-    group: 'household', nameEn: 'Gifts & Toys', nameHi: 'गिफ्ट और खिलौने',
-    subEn: 'Teddy, Toys, Frames & Gift Boxes', subHi: 'टेडी, खिलौने और गिफ्ट आइटम',
-    em: '🎁', bg: ['#FCE7F3', '#F9A8D4'], subs: []
-  },
-  home_decor: {
-    group: 'household', nameEn: 'Home Decor', nameHi: 'होम डेकोर',
-    subEn: 'Interior Improvement & Indoor Plants', subHi: 'इंटीरियर सामान और पौधे',
-    em: '🪴', bg: ['#DCFCE7', '#86EFAC'],
-    subs: [
-      { id: 'Interior Improvement', hi: 'इंटीरियर सुधार' },
-      { id: 'Plants', hi: 'पौधे' }
-    ]
-  },
-  service_center: {
-    group: 'household', nameEn: 'Service Center', nameHi: 'सर्विस सेंटर',
-    subEn: 'TV, Mobile, AC, Fridge & Appliance Repair', subHi: 'टीवी, मोबाइल, AC, फ्रिज व रिपेयर',
-    em: '🔧', bg: ['#DBEAFE', '#93C5FD'],
-    noticeEn: 'Call DSP Service Center for quick diagnosis & pickup.',
-    noticeHi: 'जाँच और पिकअप के लिए DSP सर्विस सेंटर पर कॉल करें।',
-    subs: [
-      { id: 'LED TV Repair', hi: 'LED टीवी रिपेयर' },
-      { id: 'Mobile Repair', hi: 'मोबाइल रिपेयर' },
-      { id: 'Induction Cooktop Repair', hi: 'इंडक्शन रिपेयर' },
-      { id: 'Mixer Grinder
+    function onAreaChange(area) {
+      currentArea = area;
+      const cartSel = document.getElementById('cartAreaSelect');
+      if (cartSel) cartSel.value = area;
+      updateCartUI();
+    }
+
+    function fetchGPSLocation() {
+      const gpsText = document.getElementById('gpsText');
+      if (!navigator.geolocation) { gpsText.textContent = 'GPS not supported'; return; }
+      gpsText.textContent = 'Fetching GPS location...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          gpsText.textContent = `${currentArea} (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`;
+          showToast('Live GPS location fetched!');
+        },
+        () => {
+          gpsText.textContent = 'Tap to fetch GPS location';
+          showToast('Please allow location access');
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Shared HD Item Card Template with Accurate Veg/Non-Veg FSSAI Badge
+    function renderItemCard(p, item, showPartnerBadge = true) {
+      const qty = cart[item.id] ? cart[item.id].qty : 0;
+      const safeEn = item.en.replace(/'/g, "\\'");
+      const safePartner = p.nameEn.replace(/'/g, "\\'");
+      const itemImg = item.img || p.img;
+      const diet = getDietType(p, item);
+      const isNonVeg = diet === 'nonveg';
+      return `
+        <div class="flex items-center gap-3 p-2.5 rounded-2xl border border-gray-100 bg-white shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
+          <div class="relative w-20 h-20 flex-shrink-0 rounded-2xl overflow-hidden bg-gray-100 ring-1 ring-black/5 shadow-sm">
+            <img src="${itemImg}" alt="${item.en}" loading="lazy" class="w-full h-full object-cover hd-photo" onerror="this.src='https://placehold.co/320x320/F8CB46/111111?text=HD'" />
+            ${diet !== 'none' ? `<div class="absolute top-1.5 left-1.5">${getDietBadge(diet, true, false)}</div>` : ''}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="font-extrabold text-[13px] text-grabBlack leading-snug">${currentLang === 'hi' ? item.hi : item.en}</div>
+            ${showPartnerBadge ? `
+              <div class="flex items-center gap-1 mt-1 flex-wrap">
+                <span class="text-[9.5px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded-full truncate max-w-[140px]">
+                  <i class="fa-solid fa-store text-[8px] mr-0.5"></i>${currentLang === 'hi' ? p.nameHi : p.nameEn}
+                </span>
+                ${isNonVeg ? '<span class="text-[8.5px] font-black bg-red-100 text-red-700 px-1.5 py-0.5 rounded">NON-VEG</span>' : ''}
+              </div>
+            ` : `
+              <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                <span class="text-[10px] font-semibold text-gray-500">${item.sec || ''}</span>
+                ${isNonVeg ? '<span class="text-[8.5px] font-black bg-red-100 text-red-700 px-1.5 py-0.5 rounded">NON-VEG</span>' : ''}
+              </div>
+            `}
+            <div class="font-black text-sm text-grabGreen mt-1">₹${item.price}</div>
+          </div>
+          ${qty > 0
+            ? `<div class="flex items-center gap-2 bg-grabGreen text-white rounded-xl px-2.5 py-1.5 text-xs font-black flex-shrink-0 shadow-sm">
+                <button type="button" onclick="changeQty('${item.id}', -1)" class="px-1">-</button>
+                <span>${qty}</span>
+                <button type="button" onclick="changeQty('${item.id}', 1)" class="px-1">+</button>
+              </div>`
+            : `<button type="button" onclick="addToCart('${item.id}','${safeEn}',${item.price},'${safePartner}')" class="bg-white border-2 border-grabGreen text-grabGreen text-[11px] font-black px-3 py-1.5 rounded-xl active:scale-95 flex-shrink-0">
+                + ADD
+              </button>`
+          }
+        </div>`;
+    }
+
+    // ==================== CATEGORY ITEMS BOTTOM-SHEET MODAL ====================
+    function openCategoryModal(catKey) {
+      activeCategoryKey = catKey;
+      activeCategorySub = 'ALL';
+      const meta = CATEGORY_META[catKey];
+      if (!meta) return;
+      document.getElementById('categoryModalTitle').textContent = currentLang === 'hi' ? meta.hiTitle : meta.enTitle;
+      document.getElementById('categoryModalSubtitle').textContent = currentLang === 'hi' ? meta.hiSub : meta.enSub;
+      renderCategoryItems(catKey);
+      document.getElementById('categoryModal').classList.remove('hidden');
+    }
+
+    function setCategorySub(sub) {
+      activeCategorySub = sub;
+      if (activeCategoryKey) renderCategoryItems(activeCategoryKey);
+    }
+
+    function renderCategoryItems(catKey) {
+      const meta = CATEGORY_META[catKey];
+      const list = [];
+      const matchSubcategory = (p, item) => {
+        if (item.cat === catKey) return true;
+        const n = item.en.toLowerCase();
+        const s = (item.sec || '').toLowerCase();
+        switch (catKey) {
+          case 'biryani_thali': return n.includes('biryani') || n.includes('rice') || n.includes('dal') || n.includes('roti') || n.includes('paratha');
+          case 'chinese': return s.includes('chinese') || n.includes('noodles') || n.includes('chowmein') || n.includes('manchurian') || n.includes('pasta') || n.includes('maggi');
+          case 'paneer_sabji': return s.includes('paneer') || s.includes('kaju') || n.includes('paneer') || n.includes('sabji') || n.includes('gobhi') || n.includes('bhindi') || n.includes('sev tamatar') || n.includes('mushroom') || n.includes('mix veg');
+          case 'egg_chicken': return s.includes('egg') || s.includes('chicken') || s.includes('non-veg') || n.includes('egg') || n.includes('chicken') || n.includes('mutton');
+          case 'pizza_fastfood': return s.includes('pizza') || s.includes('fast food') || n.includes('pizza') || n.includes('burger') || n.includes('hot dog') || n.includes('roll') || n.includes('patties');
+          case 'cake_pastry': return n.includes('cake') || n.includes('pastry');
+          case 'nashta_bakery': return s.includes('nashta') || s.includes('patties') || n.includes('namkeen') || n.includes('saloni') || n.includes('samosa') || n.includes('aloo vada') || n.includes('gujhiya') || n.includes('patties') || n.includes('donut') || n.includes('poha') || n.includes('pakoda') || n.includes('sandwich') || n.includes('finger chips') || n.includes('cutlet') || n.includes('aloo banda') || n.includes('chana roast') || n.includes('bread butter');
+          case 'sweets_icecream': return s.includes('sweets') || n.includes('kalakand') || n.includes('barfi') || n.includes('kaju katli') || n.includes('laddu') || n.includes('jalebi') || n.includes('laung lata') || n.includes('rasgulla') || n.includes('gulab jamun') || n.includes('ice cream') || n.includes('kulfi') || n.includes('cone') || n.includes('dolly') || n.includes('choco bar') || n.includes('sundae') || n.includes('black currant');
+          case 'ice_cream': return n.includes('ice cream') || n.includes('kulfi') || n.includes('cone') || n.includes('dolly') || n.includes('choco bar') || n.includes('sundae') || n.includes('black currant');
+          default: return false;
+        }
+      };
+      PARTNERS.forEach(p => {
+        p.items.forEach(item => {
+          if (matchSubcategory(p, item)) list.push({ p, item });
+        });
+      });
+
+      const subBar = document.getElementById('categorySubTabs');
+      const subs = meta && Array.isArray(meta.subs) && meta.subs.length ? ['ALL', ...meta.subs] : [];
+      if (subBar) {
+        if (subs.length > 1) {
+          subBar.classList.remove('hidden');
+          subBar.innerHTML = subs.map(s => {
+            const safeSub = s.replace(/'/g, "\\'");
+            const isActive = activeCategorySub === s;
+            return `
+              <button type="button" onclick="setCategorySub('${safeSub}')" class="px-3.5 py-1.5 rounded-full text-[11px] font-extrabold leading-tight whitespace-nowrap transition shrink-0 ${isActive ? 'bg-grabBlack text-grabYellow shadow-sm' : 'bg-gray-100 text-gray-700'}">
+                ${s === 'ALL' ? (currentLang === 'hi' ? 'सभी (All)' : 'All') : s}
+              </button>`;
+          }).join('');
+        } else {
+          subBar.classList.add('hidden');
+          subBar.innerHTML = '';
+        }
+      }
+
+      const filtered = activeCategorySub === 'ALL'
+        ? list
+        : list.filter(({ item }) => (item.sec || '').toLowerCase() === activeCategorySub.toLowerCase());
+
+      document.getElementById('catModalCountText').textContent = `${filtered.length} items available`;
+      const container = document.getElementById('categoryItemsList');
+      const serviceCallBanner = (catKey === 'service_center' || catKey === 'home_services') ? `
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 flex items-center justify-between gap-2 mb-1">
+          <div class="min-w-0">
+            <div class="text-xs font-black text-grabBlack"><i class="fa-solid fa-screwdriver-wrench text-grabGreen mr-1"></i> Instant Technician Booking</div>
+            <div class="text-[10px] font-semibold text-gray-600">Order book karein ya direct call par visit fix karein</div>
+          </div>
+          <a href="tel:8085303040" class="bg-grabGreen text-white text-[10px] font-black px-2.5 py-2 rounded-xl shrink-0 shadow-sm">
+            <i class="fa-solid fa-phone mr-1"></i> Call
+          </a>
+        </div>` : '';
+      const parchiBlock = catKey === 'grocery' ? `
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 space-y-2.5 mb-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-black text-grabBlack"><i class="fa-solid fa-file-lines text-grabGreen mr-1"></i> Parchi / List Order</div>
+              <div class="text-[10px] font-semibold text-gray-600">Photo upload karein ya saaman ki list likhein</div>
+            </div>
+            <a href="tel:8085303040" class="bg-grabGreen text-white text-[10px] font-black px-2.5 py-1.5 rounded-xl shrink-0">
+              <i class="fa-solid fa-phone mr-1"></i> Call
+            </a>
+          </div>
+          <label class="flex items-center justify-center gap-2 bg-white border-2 border-dashed border-grabGreen/50 rounded-xl py-2.5 px-3 text-xs font-extrabold text-grabGreen cursor-pointer">
+            <i class="fa-solid fa-camera"></i>
+            <span id="parchiFileLabel">Upload Parchi Photo (Optional)</span>
+            <input type="file" accept="image/*" class="hidden" onchange="onParchiPhotoSelect(this)" />
+          </label>
+          <textarea id="parchiListText" rows="3" placeholder="Apna kirana saaman yahan likhein... (e.g. 5kg aata, 1kg dal, 1L tel, 2 sabun)" class="w-full bg-white border border-amber-200 rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:border-grabGreen"></textarea>
+          <button type="button" onclick="sendParchiOrder()" class="w-full bg-grabGreen text-white font-black text-xs py-2.5 rounded-xl shadow-sm active:scale-[0.98]">
+            Send Parchi / List on WhatsApp
+          </button>
+        </div>` : '';
+      if (!filtered.length && !parchiBlock) {
+        container.innerHTML = serviceCallBanner + `<p class="text-xs text-gray-500 text-center py-6 font-semibold">No items found in this subcategory.</p>`;
+        return;
+      }
+      container.innerHTML = serviceCallBanner + parchiBlock + filtered.map(({ p, item }) => renderItemCard(p, item, true)).join('');
+    }
+
+    let selectedParchiName = '';
+    function onParchiPhotoSelect(input) {
+      if (input.files && input.files[0]) {
+        selectedParchiName = input.files[0].name;
+        const lbl = document.getElementById('parchiFileLabel');
+        if (lbl) lbl.textContent = `Selected: ${selectedParchiName}`;
+        showToast('Parchi photo selected!');
+      }
+    }
+
+    function sendParchiOrder() {
+      const text = (document.getElementById('parchiListText')?.value || '').trim();
+      if (!text && !selectedParchiName) {
+        showToast('Please write your list or upload a parchi photo');
+        return;
+      }
+      const msg = `*New Grabit Kirana Parchi Order*\n` +
+        `📍 Zone: ${currentArea}\n` +
+        (selectedParchiName ? `📷 Parchi Photo: ${selectedParchiName} (Please attach in chat)\n` : '') +
+        (text ? `\n*List:*\n${text}` : '');
+      showToast('Opening WhatsApp to send your list...');
+      window.open(`https://wa.me/918085303040?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function closeCategoryModal() {
+      activeCategoryKey = null;
+      activeCategorySub = 'ALL';
+      document.getElementById('categoryModal').classList.add('hidden');
+    }
+
+    // ==================== PARTNERS LIST (HD COVER SLIDESHOW + ACCURATE DIET BADGES) ====================
+    let partnerSlideTimer = null;
+
+    function getPartnerCoverSlides(p) {
+      const slides = [];
+      const seen = new Set();
+      if (p.items && p.items.length) {
+        p.items.forEach(item => {
+          const src = item.img || p.img;
+          if (src && !seen.has(src)) {
+            seen.add(src);
+            slides.push({
+              src,
+              label: currentLang === 'hi' ? item.hi : item.en,
+              price: item.price,
+              diet: getDietType(p, item)
+            });
+          }
+        });
+      }
+      if (!slides.length) {
+        slides.push({
+          src: p.img,
+          label: currentLang === 'hi' ? p.nameHi : p.nameEn,
+          price: null,
+          diet: getDietType(p, null)
+        });
+      }
+      return slides.slice(0, 6);
+    }
+
+    function startPartnerSlideshow() {
+      if (partnerSlideTimer) clearInterval(partnerSlideTimer);
+      partnerSlideTimer = setInterval(() => {
+        document.querySelectorAll('.partner-card-slideshow').forEach(card => {
+          const track = card.querySelector('.partner-slide-track');
+          const count = parseInt(track.dataset.count || '1', 10);
+          if (count <= 1) return;
+          const next = (parseInt(track.dataset.idx || '0', 10) + 1) % count;
+          track.dataset.idx = next;
+          track.style.transform = `translateX(-${next * 100}%)`;
+          const dots = card.querySelectorAll('.partner-dot');
+          dots.forEach((dot, i) => {
+            dot.className = i === next
+              ? 'partner-dot h-1.5 w-4 rounded-full bg-white transition-all shadow-sm'
+              : 'partner-dot h-1.5 w-1.5 rounded-full bg-white/55 transition-all';
+          });
+        });
+      }, 3000);
+    }
+
+    function toggleBookmark(e, btn) {
+      e.stopPropagation();
+      const icon = btn.querySelector('i');
+      if (icon.classList.contains('fa-regular')) {
+        icon.classList.remove('fa-regular');
+        icon.classList.add('fa-solid', 'text-grabYellow');
+        showToast('Saved to favorites!');
+      } else {
+        icon.classList.remove('fa-solid', 'text-grabYellow');
+        icon.classList.add('fa-regular');
+      }
+    }
+
+    function renderPartners(filterIds = null) {
+      const grid = document.getElementById('partnersGrid');
+      const list = filterIds ? PARTNERS.filter(p => filterIds.includes(p.id)) : PARTNERS;
+      document.getElementById('partnerCount').textContent = `${list.length} Partners`;
+      grid.innerHTML = list.map(p => {
+        const slides = getPartnerCoverSlides(p);
+        const minPrice = p.items && p.items.length ? Math.min(...p.items.map(i => i.price)) : 0;
+        const isNonVegPartner = p.id === 'freshmeat' || p.id === 'sonu' || p.badge.toLowerCase().includes('non-veg');
+        return `
+        <div onclick="openMenuModal('${p.id}')" class="partner-card-slideshow bg-white rounded-3xl overflow-hidden shadow-[0_6px_22px_rgba(0,0,0,0.09)] border border-gray-100 active:scale-[0.99] transition cursor-pointer">
+          <!-- Full-width HD Cover Image Slideshow -->
+          <div class="relative w-full h-52 bg-gray-100 overflow-hidden">
+            <div class="partner-slide-track flex h-full transition-transform duration-500 ease-out" data-idx="0" data-count="${slides.length}">
+              ${slides.map(s => `
+                <div class="relative w-full h-full flex-shrink-0">
+                  <img src="${s.src}" alt="${s.label}" loading="lazy" class="w-full h-full object-cover hd-photo" onerror="this.src='https://placehold.co/900x520/F8CB46/111111?text=HD+Menu'" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/30 pointer-events-none"></div>
+                  ${s.price !== null ? `
+                    <div class="absolute top-3 left-3 bg-black/75 backdrop-blur-md text-white text-[11px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1.5 shadow-md max-w-[78%] ${s.diet === 'nonveg' ? 'ring-1 ring-red-500/70' : ''}">
+                      ${getDietBadge(s.diet, false, true)}
+                      <span class="truncate">${s.label} • ₹${s.price}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Bookmark Button (Top Right) -->
+            <button type="button" onclick="toggleBookmark(event, this)" aria-label="Save partner" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/45 backdrop-blur-sm text-white flex items-center justify-center active:scale-90 transition">
+              <i class="fa-regular fa-bookmark text-sm"></i>
+            </button>
+
+            <!-- Pagination Dots (Bottom Right) -->
+            ${slides.length > 1 ? `
+              <div class="absolute bottom-2.5 right-3 flex items-center gap-1.5">
+                ${slides.map((_, i) => `<span class="partner-dot h-1.5 ${i === 0 ? 'w-4 bg-white shadow-sm' : 'w-1.5 bg-white/55'} rounded-full transition-all"></span>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Card Details -->
+          <div class="p-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-black text-[17px] text-grabBlack truncate tracking-tight">${currentLang === 'hi' ? p.nameHi : p.nameEn}</h3>
+              <span class="bg-grabGreen text-white text-[11px] font-black px-2 py-0.5 rounded-lg flex items-center gap-1 flex-shrink-0 shadow-sm">
+                <i class="fa-solid fa-star text-[9px]"></i> ${p.rating}
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-gray-500 mt-1">
+              <span class="inline-flex items-center gap-1"><i class="fa-regular fa-clock text-[10px]"></i> ${p.time}</span>
+              <span>|</span>
+              <span class="inline-flex items-center gap-1 ${isNonVegPartner ? 'text-red-600 font-extrabold' : 'text-gray-600'}">
+                ${isNonVegPartner ? getDietBadge('nonveg', false, false) : ''}
+                ${p.badge}
+              </span>
+            </div>
+            <p class="text-[11px] font-medium text-gray-500 mt-1 line-clamp-1">${currentLang === 'hi' ? p.subHi : p.subEn}</p>
+            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-gray-100 text-[11px]">
+              <span class="font-extrabold text-blue-600 flex items-center gap-1">
+                <i class="fa-solid fa-tag text-[10px]"></i> Items starting at ₹${minPrice}
+              </span>
+              <span class="font-extrabold text-grabGreen">${p.items.length} items →</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+      startPartnerSlideshow();
+    }
+
+    // ==================== SEARCH (ITEMS + PARTNERS) ====================
+    function handleSearch(raw) {
+      const q = (raw || '').trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !q);
+      const box = document.getElementById('dishSearchResults');
+      if (!q) {
+        box.classList.add('hidden');
+        renderPartners();
+        return;
+      }
+
+      const matches = [];
+      const partnerIds = new Set();
+
+      PARTNERS.forEach(p => {
+        const partnerMatch = `${p.nameEn} ${p.nameHi}`.toLowerCase().includes(q);
+        if (partnerMatch) partnerIds.add(p.id);
+        p.items.forEach(item => {
+          const itemMatch = `${item.en} ${item.hi} ${item.sec || ''}`.toLowerCase().includes(q);
+          if (itemMatch || partnerMatch) {
+            matches.push({ p, item });
+            partnerIds.add(p.id);
+          }
+        });
+      });
+
+      renderPartners(Array.from(partnerIds));
+      box.classList.remove('hidden');
+
+      if (!matches.length) {
+        box.innerHTML = `<p class="text-xs text-gray-500 font-semibold text-center py-2">No items or partners found for "${raw}"</p>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-black uppercase text-gray-500">Matching Items</span>
+          <span class="text-[10px] font-extrabold text-grabGreen">${matches.length} found</span>
+        </div>
+        <div class="space-y-2">
+          ${matches.slice(0, 40).map(({ p, item }) => renderItemCard(p, item, true)).join('')}
+        </div>`;
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      handleSearch('');
+    }
+
+    // ==================== PARTNER MENU MODAL (WITH SECTION TABS) ====================
+    function openMenuModal(partnerId) {
+      activePartnerId = partnerId;
+      activePartnerSection = 'ALL';
+      const p = PARTNERS.find(x => x.id === partnerId);
+      document.getElementById('menuModalTitle').textContent = currentLang === 'hi' ? p.nameHi : p.nameEn;
+      document.getElementById('menuModalSubtitle').textContent = currentLang === 'hi' ? p.subHi : p.subEn;
+      renderMenuSectionTabs(p);
+      renderMenuItems(partnerId);
+      document.getElementById('menuModal').classList.remove('hidden');
+    }
+
+    function renderMenuSectionTabs(p) {
+      const secs = ['ALL', ...Array.from(new Set(p.items.map(i => i.sec).filter(Boolean)))];
+      const bar = document.getElementById('menuSectionTabs');
+      if (secs.length <= 2) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.innerHTML = secs.map(s => `
+        <button type="button" onclick="setPartnerSection('${s}')" class="px-3.5 py-1.5 rounded-full text-[11px] font-extrabold leading-tight whitespace-nowrap transition shrink-0 ${activePartnerSection === s ? 'bg-grabBlack text-grabYellow shadow-sm' : 'bg-gray-100 text-gray-700'}">
+          ${s === 'ALL' ? 'All Items' : s}
+        </button>`).join('');
+    }
+
+    function setPartnerSection(sec) {
+      activePartnerSection = sec;
+      const p = PARTNERS.find(x => x.id === activePartnerId);
+      if (p) {
+        renderMenuSectionTabs(p);
+        renderMenuItems(activePartnerId);
+      }
+    }
+
+    function renderMenuItems(partnerId) {
+      const p = PARTNERS.find(x => x.id === partnerId);
+      if (!p) return;
+      const filtered = activePartnerSection === 'ALL' ? p.items : p.items.filter(i => i.sec === activePartnerSection);
+      document.getElementById('menuItemsList').innerHTML = filtered.map(item => renderItemCard(p, item, false)).join('');
+    }
+
+    function closeMenuModal() {
+      activePartnerId = null;
+      document.getElementById('menuModal').classList.add('hidden');
+    }
+
+    // ==================== CART & CHECKOUT ====================
+    function addToCart(id, name, price, partner) {
+      if (!cart[id]) cart[id] = { id, name, price, partner, qty: 0 };
+      cart[id].qty += 1;
+      syncAllViews();
+      showToast(`${name} added to cart`);
+    }
+
+    function changeQty(id, delta) {
+      if (!cart[id]) return;
+      cart[id].qty += delta;
+      if (cart[id].qty <= 0) delete cart[id];
+      syncAllViews();
+    }
+
+    function syncAllViews() {
+      updateCartUI();
+      if (activePartnerId) renderMenuItems(activePartnerId);
+      if (activeCategoryKey) renderCategoryItems(activeCategoryKey);
+      const q = document.getElementById('searchInput').value;
+      if (q) handleSearch(q);
+    }
+
+    function setPaymentMode(mode) {
+      paymentMode = mode;
+      document.getElementById('payCodBtn').className = mode === 'COD' ? 'border-2 border-grabGreen bg-green-50 text-grabGreen font-black text-xs py-2 rounded-xl' : 'border-2 border-gray-200 bg-white text-gray-700 font-black text-xs py-2 rounded-xl';
+      document.getElementById('payUpiBtn').className = mode === 'UPI' ? 'border-2 border-grabGreen bg-green-50 text-grabGreen font-black text-xs py-2 rounded-xl' : 'border-2 border-gray-200 bg-white text-gray-700 font-black text-xs py-2 rounded-xl';
+    }
+
+    function getDeliveryFee(subtotal) {
+      if (subtotal <= 0) return 0;
+      const isFirstOrder = document.getElementById('firstOrderToggle')?.checked;
+      if (isFirstOrder || subtotal >= 200) return 0;
+      return AREA_FEES[currentArea] || 19;
+    }
+
+    function updateCartUI() {
+      const items = Object.values(cart);
+      const count = items.reduce((s, i) => s + i.qty, 0);
+      const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const fee = getDeliveryFee(subtotal);
+      const grandTotal = count > 0 ? subtotal + fee : 0;
+
+      document.getElementById('cartBarCount').textContent = `${count} items`;
+      document.getElementById('cartBarTotal').textContent = `₹${grandTotal}`;
+      document.getElementById('cartDeliveryFeeBadge').textContent = `₹${AREA_FEES[currentArea] || 19}`;
+      document.getElementById('billItemTotal').textContent = `₹${subtotal}`;
+      document.getElementById('billDeliveryFee').textContent = fee === 0 && count > 0 ? 'FREE' : `₹${fee}`;
+      document.getElementById('billGrandTotal').textContent = `₹${grandTotal}`;
+
+      const wrap = document.getElementById('cartItemsContainer');
+      if (!items.length) {
+        wrap.innerHTML = `<div class="text-center py-4 text-xs font-semibold text-gray-400">Your cart is empty. Add items from Categories or Partners!</div>`;
+        return;
+      }
+      wrap.innerHTML = items.map(i => `
+        <div class="flex items-center justify-between gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-100">
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-grabBlack truncate">${i.name}</div>
+            <div class="text-[10px] font-semibold text-gray-500">${i.partner} • ₹${i.price}</div>
+          </div>
+          <div class="flex items-center gap-2 bg-white border border-grabGreen rounded-lg px-2 py-1">
+            <button type="button" onclick="changeQty('${i.id}', -1)" class="text-grabGreen font-black text-xs px-1">-</button>
+            <span class="text-xs font-black text-grabBlack">${i.qty}</span>
+            <button type="button" onclick="changeQty('${i.id}', 1)" class="text-grabGreen font-black text-xs px-1">+</button>
+          </div>
+        </div>`).join('');
+    }
+
+    function openCartDrawer() { updateCartUI(); document.getElementById('cartDrawer').classList.remove('hidden'); }
+    function closeCartDrawer() { document.getElementById('cartDrawer').classList.add('hidden'); }
+
+    function placeLiveOrder() {
+      const items = Object.values(cart);
+      if (!items.length) { showToast('Please add at least 1 item to cart'); return; }
+      const customer = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      if (!customer || phone.length < 10 || !address) {
+        showToast('Fill Name, 10-digit Mobile & Address');
+        return;
+      }
+
+      const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const deliveryFee = getDeliveryFee(subtotal);
+      const total = subtotal + deliveryFee;
+      const orderId = 'GRB-' + Math.floor(1000 + Math.random() * 9000);
+      const itemsText = items.map(i => `${i.name} (${i.partner}) x${i.qty} = ₹${i.price * i.qty}`).join('\n');
+
+      const payload = {
+        id: orderId,
+        customer,
+        phone,
+        zone: currentArea,
+        deliveryFee,
+        address,
+        paymentMode,
+        items: items.map(i => `${i.name} x${i.qty}`).join(', '),
+        subtotal,
+        total,
+        status: 'Pending',
+        timestamp: Date.now(),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+
+      const waMsg = `*New Grabit Order (${orderId})*\n` +
+        `👤 Name: ${customer}\n` +
+        `📞 Phone: ${phone}\n` +
+        `📍 Zone: ${currentArea}\n` +
+        `🏠 Address: ${address}\n` +
+        `💳 Payment: ${paymentMode}\n\n` +
+        `*Items:*\n${itemsText}\n\n` +
+        `Subtotal: ₹${subtotal}\nDelivery: ${deliveryFee === 0 ? 'FREE' : '₹' + deliveryFee}\n*Total: ₹${total}*`;
+
+      if (db) db.ref('orders/' + orderId).set(payload).catch(() => {});
+
+      cart = {};
+      syncAllViews();
+      closeCartDrawer();
+      showToast(`Order ${orderId} placed! Opening WhatsApp...`);
+      window.open(`https://wa.me/918085303040?text=${encodeURIComponent(waMsg)}`, '_blank');
+    }
+
+    // ==================== RIDE BOOKING MODAL ====================
+    function openRideModal() { document.getElementById('rideModal').classList.remove('hidden'); }
+    function closeRideModal() { document.getElementById('rideModal').classList.add('hidden'); }
+
+    function selectRideVehicle(v, fare) {
+      selectedRideVehicle = v;
+      selectedRideFare = fare;
+      document.getElementById('rideFareEstimate').textContent = fare;
+      document.querySelectorAll('.ride-v-btn').forEach(btn => {
+        btn.className = btn.dataset.vehicle === v
+          ? 'ride-v-btn border-2 border-grabGreen bg-green-50 rounded-2xl p-2.5 text-left'
+          : 'ride-v-btn border-2 border-gray-200 bg-white rounded-2xl p-2.5 text-left';
+      });
+    }
+
+    function submitRideBooking() {
+      const pickup = document.getElementById('ridePickup').value.trim();
+      const drop = document.getElementById('rideDrop').value.trim();
+      const customer = document.getElementById('rideName').value.trim();
+      const phone = document.getElementById('ridePhone').value.trim();
+      if (!pickup || !drop || !customer || phone.length < 10) {
+        showToast('Fill Pickup, Drop, Name & 10-digit Mobile');
+        return;
+      }
+
+      const rideId = 'RIDE-' + Math.floor(1000 + Math.random() * 9000);
+      if (db) db.ref('rides/' + rideId).set({
+        id: rideId,
+        vehicle: selectedRideVehicle,
+        fareEstimate: selectedRideFare,
+        pickup,
+        drop,
+        customer,
+        phone,
+        zone: currentArea,
+        status: 'Pending',
+        timestamp: Date.now(),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      }).catch(() => {});
+
+      const waMsg = `*New Grabit Ride Booking (${rideId})*\n` +
+        `🚗 Vehicle: ${selectedRideVehicle}\n` +
+        `💰 Est. Fare: ${selectedRideFare}\n` +
+        `📍 Pickup: ${pickup}\n` +
+        `🏁 Drop: ${drop}\n` +
+        `👤 Name: ${customer}\n` +
+        `📞 Phone: ${phone}\n` +
+        `🗺 Zone: ${currentArea}`;
+
+      closeRideModal();
+      showToast(`Ride ${rideId} confirmed! Opening WhatsApp...`);
+      window.open(`https://wa.me/918085303040?text=${encodeURIComponent(waMsg)}`, '_blank');
+    }
+
+    // Initialize UI
+    renderPartners();
+    updateCartUI();
+    initSlideshowEvents();
+
+    // Sync live items added from Manager / Admin App (Firebase)
+    if (db) {
+      db.ref('customMenu').on('value', (snap) => {
+        const val = snap.val() || {};
+        const customItems = Object.values(val).filter(i => i.inStock !== false);
+        PARTNERS.forEach(p => {
+          p.items = p.items.filter(item => !String(item.id).startsWith('adm_'));
+        });
+        customItems.forEach(item => {
+          const p = PARTNERS.find(x => x.id === item.partnerId);
+          if (p) {
+            p.items.unshift(mk(item.id, item.cat || 'food', item.sec || 'Special', item.en, item.hi || item.en, item.price, item.img || p.img));
+          }
+        });
+        renderPartners();
+        if (activePartnerId) renderMenuItems(activePartnerId);
+        if (activeCategoryKey) renderCategoryItems(activeCategoryKey);
+      });
+    }
+  </script>
+</body>
+</html>
